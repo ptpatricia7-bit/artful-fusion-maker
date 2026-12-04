@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -6,14 +7,15 @@ import { AppNav } from "@/components/AppNav";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
+import { liberarAcessoManual } from "@/lib/admin-access.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Painel do administrador — T@arte" },
-      { name: "description", content: "Ajuste planos, níveis da rede e comissões do T@arte." },
+      { name: "description", content: "Gerencie pagamentos, acessos, planos e comissões do T@arte." },
       { property: "og:title", content: "Painel do administrador — T@arte" },
-      { property: "og:description", content: "Configurações de planos e comissões do T@arte." },
+      { property: "og:description", content: "Gerencie pagamentos, acessos, planos e comissões do T@arte." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -21,12 +23,18 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: Admin,
 });
 
-const campo = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
+const campo = "mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
 
 function Admin() {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const liberarAcesso = useServerFn(liberarAcessoManual);
   const [msg, setMsg] = useState("");
+  const [pixMsg, setPixMsg] = useState("");
+  const [acessoMsg, setAcessoMsg] = useState("");
+  const [pix, setPix] = useState({ pix_key: "", pix_holder: "", whatsapp: "" });
+  const [emailCompra, setEmailCompra] = useState("");
+  const [planoAcesso, setPlanoAcesso] = useState("");
 
   const isAdmin = useQuery({
     queryKey: ["is-admin", user?.id],
@@ -41,13 +49,15 @@ function Admin() {
     queryKey: ["admin", "config"],
     enabled: isAdmin.data === true,
     queryFn: async () => {
-      const [c, p] = await Promise.all([
+      const [c, p, pagamento] = await Promise.all([
         supabase.from("commission_settings").select("*").eq("id", 1).maybeSingle(),
         supabase.from("subscription_plans").select("*").order("billing_months"),
+        supabase.from("payment_settings").select("*").eq("id", 1).maybeSingle(),
       ]);
       if (c.error) throw c.error;
       if (p.error) throw p.error;
-      return { comissao: c.data, planos: p.data ?? [] };
+      if (pagamento.error) throw pagamento.error;
+      return { comissao: c.data, planos: p.data ?? [], pagamento: pagamento.data };
     },
   });
 
@@ -59,6 +69,13 @@ function Admin() {
     const k = cfg.data.comissao;
     if (k) setC({ network_depth: k.network_depth, l1: String(k.level1_bps / 100), l2: String(k.level2_bps / 100), hold: String(k.hold_days), enabled: k.enabled });
     setPlanos(cfg.data.planos.map((p) => ({ id: p.id, name: p.name, preco: (p.price_cents / 100).toFixed(2), active: p.active })));
+    setPix({
+      pix_key: cfg.data.pagamento?.pix_key ?? "",
+      pix_holder: cfg.data.pagamento?.pix_holder ?? "",
+      whatsapp: cfg.data.pagamento?.whatsapp ?? "",
+    });
+    const primeiroPlano = cfg.data.planos.find((p) => p.active) ?? cfg.data.planos[0];
+    if (primeiroPlano) setPlanoAcesso((atual) => atual || primeiroPlano.id);
   }, [cfg.data]);
 
   const salvar = useMutation({
@@ -79,6 +96,36 @@ function Admin() {
     onError: (e: Error) => setMsg(e.message),
   });
 
+  const salvarPix = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("payment_settings").upsert({
+        id: 1,
+        pix_key: pix.pix_key.trim() || null,
+        pix_holder: pix.pix_holder.trim() || null,
+        whatsapp: pix.whatsapp.trim() || null,
+      });
+      if (error) throw new Error("Não foi possível salvar os dados de pagamento.");
+    },
+    onSuccess: () => {
+      setPixMsg("Dados de pagamento salvos.");
+      void qc.invalidateQueries({ queryKey: ["admin", "config"] });
+    },
+    onError: (e: Error) => setPixMsg(e.message),
+  });
+
+  const liberar = useMutation({
+    mutationFn: async () => {
+      const resultado = await liberarAcesso({ data: { email: emailCompra, planId: planoAcesso } });
+      if (!resultado.ok) throw new Error(resultado.msg);
+      return resultado.msg;
+    },
+    onSuccess: (mensagem) => {
+      setAcessoMsg(mensagem);
+      setEmailCompra("");
+    },
+    onError: (e: Error) => setAcessoMsg(e.message || "Não foi possível liberar o acesso agora."),
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -91,8 +138,59 @@ function Admin() {
           <p className="mt-6 rounded-xl border border-border bg-card p-5 text-muted-foreground">
             Esta área é só para administradores. Sua conta ainda não tem esse acesso.
           </p>
+        ) : cfg.isError ? (
+          <p className="mt-6 rounded-xl border border-destructive/40 bg-card p-5 text-destructive">
+            Não foi possível carregar as configurações. Recarregue a página para tentar novamente.
+          </p>
         ) : (
           <div className="mt-8 space-y-8">
+            <section className="rounded-2xl border border-border bg-card p-6">
+              <h2 className="font-display text-xl font-semibold">Recebimento por Pix</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Estes são os dados que você usa para receber e conversar com o comprador.
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="text-sm sm:col-span-2">Chave Pix
+                  <input className={campo} value={pix.pix_key} maxLength={140} onChange={(e) => setPix({ ...pix, pix_key: e.target.value })} placeholder="CPF, e-mail, telefone ou chave aleatória" />
+                </label>
+                <label className="text-sm">Titular da conta
+                  <input className={campo} value={pix.pix_holder} maxLength={120} autoComplete="name" onChange={(e) => setPix({ ...pix, pix_holder: e.target.value })} placeholder="Nome de quem recebe" />
+                </label>
+                <label className="text-sm">WhatsApp
+                  <input className={campo} type="tel" value={pix.whatsapp} maxLength={30} autoComplete="tel" onChange={(e) => setPix({ ...pix, whatsapp: e.target.value })} placeholder="(00) 00000-0000" />
+                </label>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-4">
+                <Button onClick={() => { setPixMsg(""); salvarPix.mutate(); }} disabled={salvarPix.isPending}>
+                  {salvarPix.isPending ? "Salvando…" : "Salvar dados de pagamento"}
+                </Button>
+                {pixMsg && <span className="text-sm text-muted-foreground" role="status">{pixMsg}</span>}
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-border bg-card p-6">
+              <h2 className="font-display text-xl font-semibold">Liberar acesso de um comprador</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Confira o pagamento e informe o mesmo e-mail que o comprador usou para criar a conta no T@arte.
+              </p>
+              <div className="mt-4 grid items-end gap-4 sm:grid-cols-2">
+                <label className="text-sm">E-mail da compra
+                  <input className={campo} type="email" value={emailCompra} maxLength={200} autoComplete="email" onChange={(e) => setEmailCompra(e.target.value)} placeholder="comprador@email.com" />
+                </label>
+                <label className="text-sm">Plano contratado
+                  <select className={campo} value={planoAcesso} onChange={(e) => setPlanoAcesso(e.target.value)}>
+                    {planos.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-4">
+                <Button onClick={() => { setAcessoMsg(""); liberar.mutate(); }} disabled={liberar.isPending || !emailCompra.trim() || !planoAcesso}>
+                  {liberar.isPending ? "Liberando…" : "Liberar acesso"}
+                </Button>
+                {acessoMsg && <span className="text-sm text-muted-foreground" role="status">{acessoMsg}</span>}
+              </div>
+            </section>
+
             <section className="rounded-2xl border border-border bg-card p-6">
               <h2 className="font-display text-xl font-semibold">Rede e comissões</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -121,8 +219,8 @@ function Admin() {
               <div className="mt-4 space-y-3">
                 {planos.map((p, i) => (
                   <div key={p.id} className="grid items-center gap-3 sm:grid-cols-[1fr_140px_auto]">
-                    <input className={campo} value={p.name} onChange={(e) => setPlanos(planos.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
-                    <input className={campo} value={p.preco} onChange={(e) => setPlanos(planos.map((x, j) => j === i ? { ...x, preco: e.target.value } : x))} />
+                    <input aria-label={`Nome do plano ${i + 1}`} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" value={p.name} onChange={(e) => setPlanos(planos.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+                    <input aria-label={`Preço do plano ${p.name}`} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" value={p.preco} onChange={(e) => setPlanos(planos.map((x, j) => j === i ? { ...x, preco: e.target.value } : x))} />
                     <label className="flex items-center gap-2 text-sm">
                       <input type="checkbox" checked={p.active} onChange={(e) => setPlanos(planos.map((x, j) => j === i ? { ...x, active: e.target.checked } : x))} /> Ativo
                     </label>
