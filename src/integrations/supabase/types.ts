@@ -24,6 +24,7 @@ export type Database = {
           level: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           affiliate_id: string
           amount_cents: number
@@ -53,6 +54,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -79,6 +81,7 @@ export type Database = {
           paused_reason: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           paused_at?: string
@@ -101,7 +104,7 @@ export type Database = {
           customer_email: string | null
           event: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           payment_method: string | null
           processed: boolean
           product_id: string | null
@@ -109,12 +112,13 @@ export type Database = {
           provider_order_id: string | null
           received_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number | null
           customer_email?: string | null
           event: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           payment_method?: string | null
           processed?: boolean
           product_id?: string | null
@@ -127,7 +131,7 @@ export type Database = {
           customer_email?: string | null
           event?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           payment_method?: string | null
           processed?: boolean
           product_id?: string | null
@@ -147,6 +151,7 @@ export type Database = {
           network_depth: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           hold_days?: number
@@ -178,6 +183,7 @@ export type Database = {
           id: string
           operation: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           after_value?: Json | null
@@ -207,6 +213,7 @@ export type Database = {
           used: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           updated_at?: string
           usage_date?: string
@@ -237,6 +244,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           contact_url?: string | null
@@ -277,6 +285,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           pix_holder?: string | null
@@ -300,6 +309,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -322,6 +332,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           html: string
@@ -353,6 +364,7 @@ export type Database = {
           text_daily_limit: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           billing_months?: number
@@ -390,6 +402,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -417,6 +430,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
@@ -457,7 +471,7 @@ export type Database = {
     }
     Functions: {
       affiliate_referral_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           nivel1: number
           nivel2: number
