@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { planos } from "@/lib/tarte-data";
+import { UsdtPayment } from "@/components/UsdtPayment";
 
 export const Route = createFileRoute("/planos")({
   head: () => ({
@@ -87,6 +88,7 @@ function Planos() {
                 Garantir acesso
               </Link>
               )}
+              <UsdtPayment plano={p.nome} preco={p.preco} />
             </div>
           ))}
         </div>

@@ -19,6 +19,7 @@
 - [x] Nova imagem do Painel
 
 ## Alterações solicitadas
+- [x] Mostrar pagamento em USDT BEP20 nos três planos; carteira salva, cópia e contato para confirmar valor/comprovante verificados no navegador, sem transferência nem liberação automática.
 - [x] Acrescentar carteira USDT e rede BEP20 ao painel administrador; salvamento e leitura após recarregar testados, Pix preservado e liberação continua manual.
 - [x] Adicionar somente a aba Vídeo com IA no Estúdio via fal.ai, fila protegida, 5s/720p e limite de três vídeos por usuário por dia no banco, validado no servidor
 - [x] Verificar o limite diário protegido, concorrência, permissões e leitura autenticada na aba Vídeo com IA — oito reservas simultâneas liberaram somente três; quarta geração bloqueada no servidor com login real, sem chamada paga
