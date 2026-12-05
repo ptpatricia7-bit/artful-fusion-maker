@@ -19,6 +19,7 @@
 - [x] Nova imagem do Painel
 
 ## Alterações solicitadas
+- [x] Acrescentar carteira USDT e rede BEP20 ao painel administrador; salvamento e leitura após recarregar testados, Pix preservado e liberação continua manual.
 - [x] Adicionar somente a aba Vídeo com IA no Estúdio via fal.ai, fila protegida, 5s/720p e limite de três vídeos por usuário por dia no banco, validado no servidor
 - [x] Verificar o limite diário protegido, concorrência, permissões e leitura autenticada na aba Vídeo com IA — oito reservas simultâneas liberaram somente três; quarta geração bloqueada no servidor com login real, sem chamada paga
 - [x] Personalizar nomes, fotos e horários; download PNG e fallback verificados com login real, entrega do arquivo ao compartilhamento testada; seleção/envio em grupo fica no aplicativo escolhido pelo usuário

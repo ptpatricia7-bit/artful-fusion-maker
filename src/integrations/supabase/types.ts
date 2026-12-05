@@ -283,6 +283,8 @@ export type Database = {
           pix_holder: string | null
           pix_key: string | null
           updated_at: string
+          usdt_network: string | null
+          usdt_wallet: string | null
           whatsapp: string | null
         }
         ComputedFields: never
@@ -291,6 +293,8 @@ export type Database = {
           pix_holder?: string | null
           pix_key?: string | null
           updated_at?: string
+          usdt_network?: string | null
+          usdt_wallet?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -298,6 +302,8 @@ export type Database = {
           pix_holder?: string | null
           pix_key?: string | null
           updated_at?: string
+          usdt_network?: string | null
+          usdt_wallet?: string | null
           whatsapp?: string | null
         }
         Relationships: []

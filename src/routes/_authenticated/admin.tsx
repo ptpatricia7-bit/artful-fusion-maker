@@ -31,6 +31,8 @@ function Admin() {
   const liberarAcesso = useServerFn(liberarAcessoManual);
   const [msg, setMsg] = useState("");
   const [pixMsg, setPixMsg] = useState("");
+  const [usdtMsg, setUsdtMsg] = useState("");
+  const [usdt, setUsdt] = useState({ usdt_wallet: "", usdt_network: "BEP20" });
   const [acessoMsg, setAcessoMsg] = useState("");
   const [pix, setPix] = useState({ pix_key: "", pix_holder: "", whatsapp: "" });
   const [emailCompra, setEmailCompra] = useState("");
@@ -40,7 +42,8 @@ function Admin() {
     queryKey: ["is-admin", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "admin" });
+      if (!user) return false;
+      const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
       return !!data;
     },
   });
@@ -73,6 +76,10 @@ function Admin() {
       pix_key: cfg.data.pagamento?.pix_key ?? "",
       pix_holder: cfg.data.pagamento?.pix_holder ?? "",
       whatsapp: cfg.data.pagamento?.whatsapp ?? "",
+    });
+    setUsdt({
+      usdt_wallet: cfg.data.pagamento?.usdt_wallet ?? "",
+      usdt_network: cfg.data.pagamento?.usdt_network ?? "BEP20",
     });
     const primeiroPlano = cfg.data.planos.find((p) => p.active) ?? cfg.data.planos[0];
     if (primeiroPlano) setPlanoAcesso((atual) => atual || primeiroPlano.id);
@@ -111,6 +118,22 @@ function Admin() {
       void qc.invalidateQueries({ queryKey: ["admin", "config"] });
     },
     onError: (e: Error) => setPixMsg(e.message),
+  });
+
+  const salvarUsdt = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("payment_settings").upsert({
+        id: 1,
+        usdt_wallet: usdt.usdt_wallet.trim() || null,
+        usdt_network: usdt.usdt_wallet.trim() ? usdt.usdt_network : null,
+      });
+      if (error) throw new Error("Não foi possível salvar os dados de USDT.");
+    },
+    onSuccess: () => {
+      setUsdtMsg("Dados de USDT salvos.");
+      void qc.invalidateQueries({ queryKey: ["admin", "config"] });
+    },
+    onError: (e: Error) => setUsdtMsg(e.message),
   });
 
   const liberar = useMutation({
@@ -165,6 +188,27 @@ function Admin() {
                   {salvarPix.isPending ? "Salvando…" : "Salvar dados de pagamento"}
                 </Button>
                 {pixMsg && <span className="text-sm text-muted-foreground" role="status">{pixMsg}</span>}
+              </div>
+            </section>
+
+            <section className="border-t border-border pt-6">
+              <h2 className="font-display text-xl font-semibold">Recebimento em USDT</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="min-w-0 text-sm sm:col-span-2">Endereço público da carteira USDT
+                  <input className={campo} value={usdt.usdt_wallet} maxLength={200} autoComplete="off" spellCheck={false} onChange={(e) => setUsdt({ ...usdt, usdt_wallet: e.target.value })} placeholder="0x…" />
+                </label>
+                <label className="text-sm">Rede de recebimento
+                  <select className={campo} value={usdt.usdt_network} onChange={(e) => setUsdt({ ...usdt, usdt_network: e.target.value })}>
+                    <option value="BEP20">BEP20 (BNB Smart Chain)</option>
+                  </select>
+                </label>
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">Envie somente USDT pela rede BEP20. Não informe chave privada nem palavras de recuperação. Confira o recebimento na carteira antes de liberar o acesso.</p>
+              <div className="mt-4 flex flex-wrap items-center gap-4">
+                <Button onClick={() => { setUsdtMsg(""); salvarUsdt.mutate(); }} disabled={salvarUsdt.isPending}>
+                  {salvarUsdt.isPending ? "Salvando…" : "Salvar dados de USDT"}
+                </Button>
+                {usdtMsg && <span className="text-sm text-muted-foreground" role="status">{usdtMsg}</span>}
               </div>
             </section>
 
