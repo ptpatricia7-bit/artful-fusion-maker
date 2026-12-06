@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import painelAsset from "@/assets/tarte-roupa.png.asset.json";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { videosVirais, produtos, brl, faq } from "@/lib/tarte-data";
+import { faq } from "@/lib/tarte-data";
 
 const painelImageUrl = `https://artful-fusion-maker.lovable.app${painelAsset.url}`;
 
@@ -33,13 +33,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const dores = [
-  "Vídeos que não passam de 1.000 visualizações",
-  "Produtos escolhidos no achismo que não vendem 1 unidade",
-  "Meses tentando descobrir sozinho o que funciona",
-  "Conteúdo gerado com IA no escuro que só dá flop",
-];
-
 const praQuem = [
   { t: "Criador de conteúdo", d: "Quer parar de gravar no escuro e postar todo dia com produto validado." },
   { t: "Afiliado TikTok Shop", d: "Precisa saber qual produto paga bem e já converte hoje, não no mês passado." },
@@ -54,7 +47,11 @@ function Home() {
   const { user, loading: checkingSession } = useAuth();
   const [ivEstado, setIvEstado] = useState<IvEstado>("nada");
   const [ivErro, setIvErro] = useState("");
-  const ivGrant = new URLSearchParams(window.location.search).get("iv_grant");
+  const [ivGrant, setIvGrant] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIvGrant(new URLSearchParams(window.location.search).get("iv_grant"));
+  }, []);
 
   useEffect(() => {
     if (!ivGrant || checkingSession) return;
@@ -187,80 +184,6 @@ function Home() {
                 <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{f.d}</p>
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Vídeos virais */}
-      <section className="border-b border-border py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <h2 className="font-display text-3xl font-bold">
-            Estes vídeos bombaram — e o produto por trás de cada um está aqui dentro
-          </h2>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {videosVirais.map((v) => (
-              <div key={v.id} className="glass rounded-2xl p-5">
-                <p className="font-display text-xl font-bold text-primary">{v.views} views</p>
-                <p className="mt-1 text-[13px] text-muted-foreground">{v.criador}</p>
-                <p className="mt-3 text-sm font-medium">“{v.gancho}”</p>
-                <p className="mt-2 text-[13px] text-muted-foreground">Produto: {v.produto}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Dores + top produtos */}
-      <section className="border-b border-border py-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-2">
-          <div>
-            <h2 className="font-display text-3xl font-bold">
-              A diferença entre quem fatura e quem flopa não é sorte — é{" "}
-              <span className="text-gradient">informação</span>
-            </h2>
-            <ul className="mt-6 space-y-3">
-              {dores.map((d) => (
-                <li key={d} className="flex gap-3 text-[14.5px] text-muted-foreground">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                  {d}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 text-[14.5px] text-muted-foreground">
-              Uma inteligência que fica 24h rastreando o que vende no TikTok Shop. Enquanto você
-              dorme, o T@arte recolhe as métricas do dia e recalcula o ranking.
-            </p>
-          </div>
-          <div className="glass rounded-2xl p-2">
-            <div className="px-4 py-3 text-xs tracking-widest text-muted-foreground uppercase">
-              Top 6 faturamento · últimas 24h
-            </div>
-            {produtos.slice(0, 6).map((p, i) => (
-              <div
-                key={p.id}
-                className="flex items-center justify-between border-t border-border px-4 py-3"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="w-5 font-display text-sm text-muted-foreground">{i + 1}</span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{p.nome}</p>
-                    <p className="text-xs text-muted-foreground">{p.nicho}</p>
-                  </div>
-                </div>
-                <div className="pl-3 text-right">
-                  <p className="text-sm font-semibold text-primary">{brl(p.faturamento)}</p>
-                  <p className="text-xs text-muted-foreground">+{p.crescimento}%</p>
-                </div>
-              </div>
-            ))}
-            <div className="p-4">
-              <Link
-                to="/painel"
-                className="block rounded-xl border border-border py-2.5 text-center text-sm font-semibold"
-              >
-                Ver o ranking completo
-              </Link>
-            </div>
           </div>
         </div>
       </section>

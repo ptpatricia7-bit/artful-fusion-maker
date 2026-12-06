@@ -78,6 +78,13 @@
       "when": 1796429965007,
       "tag": "0010_add_usdt_payment_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796529605834,
+      "tag": "0011_create_featured_affiliate_links",
+      "breakpoints": true
     }
   ]
 }

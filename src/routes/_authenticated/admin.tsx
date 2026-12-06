@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { liberarAcessoManual } from "@/lib/admin-access.functions";
+import { AffiliateLinks } from "@/components/AffiliateLinks";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -167,6 +168,10 @@ function Admin() {
           </p>
         ) : (
           <div className="mt-8 space-y-8">
+            <section className="border-t border-border pt-6">
+              <h2 className="font-display text-xl font-semibold">Meus links de afiliação</h2>
+              <AffiliateLinks editable />
+            </section>
             <section className="rounded-2xl border border-border bg-card p-6">
               <h2 className="font-display text-xl font-semibold">Recebimento por Pix</h2>
               <p className="mt-1 text-sm text-muted-foreground">

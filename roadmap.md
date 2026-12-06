@@ -19,6 +19,7 @@
 - [x] Nova imagem do Painel
 
 ## Alterações solicitadas
+- [x] Remover somente Radar demonstrativo, Estes vídeos bombaram e o bloco A diferença/Top 6 enviados; substituir o acesso a afiliados no Painel por links de produtos cadastrados pela administradora. Cadastro, leitura e remoção verificados com conta de teste; links reais aguardam os nomes e endereços da proprietária.
 - [x] Simplificar o Painel e acrescentar Minhas afiliações com acesso à área de afiliados; navegação autenticada e layout móvel verificados.
 - [x] Mostrar pagamento em USDT BEP20 nos três planos; carteira salva, cópia e contato para confirmar valor/comprovante verificados no navegador, sem transferência nem liberação automática.
 - [x] Acrescentar carteira USDT e rede BEP20 ao painel administrador; salvamento e leitura após recarregar testados, Pix preservado e liberação continua manual.

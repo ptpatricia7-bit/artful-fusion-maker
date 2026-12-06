@@ -11,6 +11,8 @@
 
 ## Authentication architecture
 
+- Store curated external affiliate-product links in `featured_affiliate_links`, readable by signed-in users and writable only by admins through RLS; this separates the owner's product showcase from the app's referral network.
+
 - Store dashboard roles exclusively in `public.user_roles`; only trusted operations assign roles and initial admin assignment requires a verified owner, preventing self-promotion through browser writes or metadata.
 - Keep plan configuration, payment-verified subscriptions and commission settings separate; admin RLS governs configuration and an audit trigger records changes, while only trusted payment operations write subscription payment state.
 - Treat stored plan quotas and commission settings as configuration until the corresponding tool/payment integration consumes them; never claim a schema change enables billing or replaces the atomic video cap.

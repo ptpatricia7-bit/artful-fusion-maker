@@ -228,6 +228,31 @@ export type Database = {
         }
         Relationships: []
       }
+      featured_affiliate_links: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          position?: number
+          title: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
       marketplace_products: {
         Row: {
           category: string
