@@ -1,3 +1,5 @@
+import { ShareCreation } from "@/components/ShareCreation";
+
 export function AiResultado({
   texto,
   carregando,
@@ -32,6 +34,6 @@ export function AiResultado({
   }
   if (!texto) return <p className="text-sm text-muted-foreground">{vazio}</p>;
   return (
-    <div className="space-y-3 text-[14px] leading-relaxed whitespace-pre-wrap">{texto}</div>
+    <div><div className="space-y-3 text-[14px] leading-relaxed whitespace-pre-wrap">{texto}</div><ShareCreation text={texto} /></div>
   );
 }

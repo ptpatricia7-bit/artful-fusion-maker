@@ -7,6 +7,7 @@ import { AppNav } from "@/components/AppNav";
 import { Button } from "@/components/ui/button";
 import { gerarTexto, gerarImagemCriativo } from "@/lib/ai.functions";
 import { generatorConfig, type GeneratorMode } from "@/lib/generator-config";
+import { ShareCreation } from "@/components/ShareCreation";
 import { supabase } from "@/integrations/supabase/client";
 
 export function GeneratorTool({ mode }: { mode: GeneratorMode }) {
@@ -21,7 +22,6 @@ export function GeneratorTool({ mode }: { mode: GeneratorMode }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [shareHint, setShareHint] = useState("");
   const linkFn = useServerFn(criarLinkQuiz);
   const [link, setLink] = useState("");
   const [linkBusy, setLinkBusy] = useState(false);
@@ -74,20 +74,6 @@ export function GeneratorTool({ mode }: { mode: GeneratorMode }) {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch { setError("Não foi possível baixar o arquivo."); }
   };
-  const share = async () => {
-    setShareHint("");
-    try {
-      const file = await fileForShare();
-      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-        await navigator.share({ files: [file], title: config.title, text: `Feito com T@arte — ${config.title}` });
-        return;
-      }
-      setShareHint("Este navegador não abre o menu de compartilhamento. Baixe o arquivo e envie pelo WhatsApp, e-mail ou redes sociais.");
-    } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") return;
-      setShareHint("Não foi possível compartilhar agora. Baixe o arquivo e envie manualmente.");
-    }
-  };
   return <div className="min-h-screen"><SiteHeader /><AppNav /><main className="mx-auto max-w-6xl px-5 py-10">
     <div className="flex items-center gap-3"><Icon className="h-7 w-7 text-primary" /><h1 className="font-display text-3xl font-bold">{config.title}</h1></div>
     <div className="mt-8 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -99,11 +85,11 @@ export function GeneratorTool({ mode }: { mode: GeneratorMode }) {
         <Button type="submit" disabled={busy} className="w-full"><Sparkles />{busy ? "Gerando…" : "Gerar com IA"}</Button>
       </form>
       <section className="min-w-0 rounded-lg border border-border bg-card p-5" aria-busy={busy}>
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">{config.result}</h2>{result && <div className="flex gap-2">{mode === "produto" && <Button variant="ghost" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(result); setCopied(true); } catch { setError("Não foi possível copiar."); } }}><Copy />{copied ? "Copiado" : "Copiar"}</Button>}{mode === "quiz" && <Button size="sm" onClick={makeLink} disabled={linkBusy}><Link2 />{linkBusy ? "Criando…" : "Criar link"}</Button>}<Button variant="outline" size="sm" onClick={share}><Share2 />Compartilhar</Button><Button variant="outline" size="sm" onClick={download}><Download />Baixar {config.extension.toUpperCase()}</Button></div>}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">{config.result}</h2>{result && <div className="flex flex-wrap gap-2">{mode === "produto" && <Button variant="ghost" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(result); setCopied(true); } catch { setError("Não foi possível copiar."); } }}><Copy />{copied ? "Copiado" : "Copiar"}</Button>}{mode === "quiz" && <Button size="sm" onClick={makeLink} disabled={linkBusy}><Link2 />{linkBusy ? "Criando…" : "Criar link"}</Button>}<Button variant="outline" size="sm" onClick={download}><Download />Baixar {config.extension.toUpperCase()}</Button></div>}</div>
         {error && <p role="alert" className="mt-5 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
         {link && <div className="mt-5 space-y-3 rounded-md border border-primary/40 bg-primary/10 p-4 text-sm"><p className="font-semibold">Link pronto (já copiado):</p><input readOnly value={link} onFocus={(e) => e.target.select()} className="w-full rounded-md border border-input bg-background p-2 text-foreground" /><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(link)}><Copy />Copiar link</Button><Button size="sm" asChild><a href={`https://wa.me/?text=${encodeURIComponent(`Faça esse quiz: ${link}`)}`} target="_blank" rel="noreferrer"><Share2 />Enviar no WhatsApp</a></Button></div></div>}
-        {shareHint && <p className="mt-5 rounded-md border border-border bg-secondary/40 p-4 text-sm text-muted-foreground">{shareHint}</p>}
-        {(mode === "quiz" || mode === "paginas") && !busy && <p className="mt-4 text-xs text-muted-foreground">No celular, use <strong className="font-semibold text-foreground">Compartilhar</strong> para mandar o arquivo direto no WhatsApp. No computador, baixe e anexe onde quiser.</p>}
+        {result && !busy && (mode === "produto" ? <ShareCreation text={result} title={config.title} /> : <ShareCreation url={mode === "quiz" || mode === "paginas" ? `data:text/html;charset=utf-8,${encodeURIComponent(result)}` : result} filename={`tarte-${mode}.${config.extension}`} mime={mode === "audio" ? "audio/wav" : mode === "banner" ? "image/png" : "text/html"} title={config.title} />)}
+        {(mode === "quiz" || mode === "paginas") && !busy && <p className="mt-4 text-xs text-muted-foreground">No celular, use <strong className="font-semibold text-foreground">Enviar no WhatsApp</strong> para mandar o arquivo direto no WhatsApp. No computador, baixe e anexe onde quiser.</p>}
         {busy ? <div role="status" className="flex min-h-80 items-center justify-center gap-3 text-muted-foreground"><Sparkles className="animate-pulse text-primary" />Gerando…</div> : result ? <div className="mt-5">{mode === "audio" ? <audio src={result} controls className="w-full" /> : mode === "banner" ? <img src={result} alt="Banner gerado para a campanha" className="max-h-[600px] w-full rounded-md object-contain" /> : mode === "produto" ? <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed">{result}</pre> : <iframe title={config.result} srcDoc={result} sandbox={mode === "quiz" ? "allow-scripts" : ""} referrerPolicy="no-referrer" className="h-[600px] w-full rounded-md border border-border" />}</div> : !error && <div className="flex min-h-80 items-center justify-center"><Icon className="h-16 w-16 text-muted-foreground/30" /></div>}
       </section>
     </div>

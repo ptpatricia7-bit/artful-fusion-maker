@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { AppNav } from "@/components/AppNav";
 import { criarVideo, consultarVideo, gerarTexto } from "@/lib/ai.functions";
 import { produtos } from "@/lib/tarte-data";
+import { ShareCreation } from "@/components/ShareCreation";
 
 export const Route = createFileRoute("/_authenticated/video")({
   head: () => ({
@@ -221,12 +222,12 @@ function GeradorVideo() {
             )}
 
             {!erro && !criando && video && (
-              <video
+              <div><video
                 src={video}
                 controls
                 playsInline
                 className="mx-auto max-h-[70vh] rounded-xl"
-              />
+              /><ShareCreation url={video} filename="tarte-video.mp4" mime="video/mp4" /></div>
             )}
 
             {!erro && !criando && !video && (

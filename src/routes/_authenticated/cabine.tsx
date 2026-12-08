@@ -17,6 +17,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { gerarImagemEstudio } from "@/lib/ai.functions";
 import { cn } from "@/lib/utils";
+import { ShareCreation } from "@/components/ShareCreation";
 
 export const Route = createFileRoute("/_authenticated/cabine")({
   head: () => ({
@@ -295,6 +296,7 @@ function Cabine() {
                     Baixar imagem
                   </a>
                 </Button>
+                <ShareCreation url={resultado} filename={`tarte-${modo}.png`} mime="image/png" />
               </div>
             )}
             {!carregando && !erro && !resultado && (

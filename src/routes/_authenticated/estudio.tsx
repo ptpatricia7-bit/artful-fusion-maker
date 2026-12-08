@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { gerarTexto } from "@/lib/ai.functions";
 import { consultarUsoVideoFal, consultarVideoFal, criarVideoFal } from "@/lib/fal-video.functions";
+import { ShareCreation } from "@/components/ShareCreation";
 
 export const Route = createFileRoute("/_authenticated/estudio")({
   head: () => ({
@@ -158,6 +159,7 @@ function VideoComIA() {
           <div className="space-y-4">
             <video src={video} controls playsInline className="max-h-[480px] rounded-md border border-border" />
             <a href={video} download="tarte-video.mp4" className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Baixar vídeo</a>
+            <ShareCreation url={video} filename="tarte-video.mp4" mime="video/mp4" />
           </div>
         )}
         {!gerando && !video && !erro && <p className="text-sm text-muted-foreground">Envie uma imagem, descreva a cena e gere um vídeo curto de 5 segundos.</p>}
