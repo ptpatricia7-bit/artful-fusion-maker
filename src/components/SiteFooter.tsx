@@ -17,7 +17,7 @@ export function SiteFooter() {
           <Link to="/entrar">Entrar</Link>
         </div>
         <p className="text-xs text-muted-foreground/70">
-          © {new Date().getFullYear()} T@arte · 7 dias de garantia
+          © {new Date().getFullYear()} T@arte
         </p>
       </div>
     </footer>

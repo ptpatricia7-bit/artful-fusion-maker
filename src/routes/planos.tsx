@@ -16,7 +16,7 @@ export const Route = createFileRoute("/planos")({
       { property: "og:title", content: "Planos e preços — T@arte" },
       {
         property: "og:description",
-        content: "Acesso completo ao painel e aos roteiros com IA. 7 dias de garantia.",
+        content: "Acesso completo ao painel e aos roteiros com IA. Compare os três planos do T@arte.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -34,7 +34,7 @@ function Planos() {
           <h1 className="font-display text-4xl font-bold">Escolha seu acesso</h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] text-muted-foreground">
             Todos os planos incluem os roteiros com IA e o painel diário do TikTok Shop
-            Brasil. 7 dias de garantia com reembolso de 100%.
+            Brasil.
           </p>
         </div>
       </section>

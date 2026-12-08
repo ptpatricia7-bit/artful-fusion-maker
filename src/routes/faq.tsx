@@ -10,7 +10,7 @@ export const Route = createFileRoute("/faq")({
       {
         name: "description",
         content:
-          "Como funciona os roteiros com IA, a atualização dos dados e a garantia de 7 dias.",
+          "Tire dúvidas sobre os roteiros com IA, o painel e a compra de produtos indicados no T@arte.",
       },
       { property: "og:title", content: "Perguntas frequentes — T@arte" },
       {

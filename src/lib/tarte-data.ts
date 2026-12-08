@@ -96,8 +96,8 @@ export const faq = [
     a: "Sim. Quem está começando ganha mais: escolhe produto com base em faturamento real em vez de achismo e já sai com os ganchos que estão funcionando.",
   },
   {
-    q: "Tem garantia?",
-    a: "7 dias de garantia com reembolso de 100% do valor, sem perguntas.",
+    q: "Quem responde pela garantia dos produtos indicados?",
+    a: "Eu apenas indico esses produtos como afiliada. A garantia e o reembolso são responsabilidade da empresa ou plataforma onde você faz a compra, conforme as condições dela. Confira essas condições antes de comprar.",
   },
 ];
 

@@ -24,6 +24,7 @@ function Painel() {
         <h1 className="font-display text-3xl font-bold">Painel</h1>
         <section aria-labelledby="afiliacoes-title" className="mt-10 border-t border-border pt-8">
           <h2 id="afiliacoes-title" className="font-display text-xl font-semibold">Minhas afiliações</h2>
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">Produtos que indico como afiliada. A compra é feita no site da empresa ou plataforma; consulte lá as condições de garantia e reembolso.</p>
           <AffiliateLinks />
         </section>
       </main>

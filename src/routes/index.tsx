@@ -223,7 +223,7 @@ function Home() {
               Garantir meu acesso
             </Link>
             <p className="mt-3 text-[13px] text-muted-foreground">
-              7 dias de garantia · reembolso 100%
+              Nos produtos indicados, consulte as condições de garantia e reembolso da empresa ou plataforma de compra.
             </p>
           </div>
         </div>
