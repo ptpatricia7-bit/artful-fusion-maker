@@ -6,6 +6,7 @@ import { AppNav } from "@/components/AppNav";
 import { criarVideo, consultarVideo, gerarTexto } from "@/lib/ai.functions";
 import { produtos } from "@/lib/tarte-data";
 import { ShareCreation } from "@/components/ShareCreation";
+import { VideoNarration } from "@/components/VideoNarration";
 
 export const Route = createFileRoute("/_authenticated/video")({
   head: () => ({
@@ -14,12 +15,12 @@ export const Route = createFileRoute("/_authenticated/video")({
       {
         name: "description",
         content:
-          "Crie vídeos curtos com inteligência artificial para TikTok Shop: descreva a cena ou envie uma foto e receba o vídeo com som pronto pra postar.",
+          "Crie cenas com IA e adicione uma narração em português ao seu vídeo no T@arte.",
       },
       { property: "og:title", content: "Gerador de vídeo com IA — T@arte" },
       {
         property: "og:description",
-        content: "Descreva a cena, escolha o formato e a IA cria seu vídeo em minutos.",
+        content: "Crie a cena, narre seu roteiro e baixe o vídeo para compartilhar pelo WhatsApp.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -56,7 +57,8 @@ function GeradorVideo() {
     setEstado("escrevendo");
     setErro(null);
     try {
-      const produto = produtos[Math.floor(Math.random() * produtos.length)]!;
+      const produto = produtos[Math.floor(Math.random() * produtos.length)];
+      if (!produto) throw new Error("Descreva o produto para sugerir uma cena.");
       const r = await escrever({
         data: {
           sistema:
@@ -110,8 +112,7 @@ function GeradorVideo() {
       <div className="mx-auto max-w-6xl px-5 py-10">
         <h1 className="font-display text-3xl font-bold">Gerador de vídeo com IA</h1>
         <p className="mt-2 text-[13.5px] text-muted-foreground">
-          Descreva a cena ou envie uma foto do produto. A inteligência artificial cria o vídeo com
-          som, pronto pra postar.
+          Crie a cena do vídeo e adicione a narração do seu roteiro.
         </p>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[380px_1fr]">
@@ -237,6 +238,7 @@ function GeradorVideo() {
             )}
           </div>
         </div>
+        <VideoNarration generatedVideo={video} />
       </div>
     </div>
   );
