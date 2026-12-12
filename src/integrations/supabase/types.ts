@@ -496,6 +496,34 @@ export type Database = {
           },
         ]
       }
+      video_motion_jobs: {
+        Row: {
+          created_at: string
+          id: string
+          provider_id: string | null
+          status: string
+          storage_path: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          provider_id?: string | null
+          status?: string
+          storage_path?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          provider_id?: string | null
+          status?: string
+          storage_path?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
