@@ -19,6 +19,7 @@
 - [x] Nova imagem do Painel
 
 ## Alterações solicitadas
+- [ ] Melhorar o Gerador de vídeo com criação conjunta de movimento e fala em português, roteiro separado, instruções de preservação da foto e duração compatível; verificar com login e manter a aba fal.ai do Estúdio inalterada.
 - [x] Acrescentar narração separada ao Gerador de vídeo e preencher o roteiro enviado, concluído com “pagar o aluguel da casa”; união do vídeo enviado com áudio de teste, exportação com faixa de áudio e tela de 759px verificados com login. O teste não gerou fala paga nem alterou a qualidade visual ou a sincronização labial; a síntese real continua dependente do serviço de IA existente.
 - [x] Completar envio manual das criações ao WhatsApp: textos, imagens, vídeos e cinco geradores; roteiro real e download de imagem local verificados com login, cinco testes de arquivos/envio/cancelamento/fallback aprovados; escolha do destinatário e envio final ficam no WhatsApp, simulações continuam identificadas.
 - [x] Concluir o aviso pendente: retirar a promessa de 7 dias/reembolso 100% e esclarecer no Painel que os produtos são indicações e as condições de garantia e reembolso pertencem à empresa ou plataforma de compra.
