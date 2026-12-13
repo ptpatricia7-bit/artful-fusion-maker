@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAuthenticatedUser } from "@/lib/authenticated-server.middleware";
 import { gatewayError, pausedAiMessage } from "@/lib/ai-control.server";
+import { reserveAiCredits } from "@/lib/access.server";
+import { AI_CREDIT_COSTS, videoCreditCost } from "@/lib/ai-credits";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 
@@ -52,11 +54,13 @@ async function lerRespostaEmFluxo(res: Response) {
 export const gerarTexto = createServerFn({ method: "POST" })
   .middleware([requireAuthenticatedUser])
   .inputValidator(validarTexto)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) return { texto: "", erro: paused };
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { texto: "", erro: "A inteligência artificial não está configurada." };
+    const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.text);
+    if (!reservation.ok) return { texto: "", erro: reservation.erro };
 
     const res = await fetch(`${GATEWAY}/responses`, {
       method: "POST",
@@ -148,11 +152,13 @@ function criarPromptEstudio(data: EstudioInput) {
 export const gerarImagemEstudio = createServerFn({ method: "POST" })
   .middleware([requireAuthenticatedUser])
   .inputValidator(validarImagemEstudio)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("A inteligência artificial não está configurada.");
+    const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.image);
+    if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
 
     const conteudo: unknown[] = [
       { type: "text", text: criarPromptEstudio(data) },
@@ -196,11 +202,13 @@ export const gerarImagemCriativo = createServerFn({ method: "POST" })
       conceito: typeof d.conceito === "string" ? d.conceito.slice(0, 1000) : "",
     };
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("A inteligência artificial não está configurada.");
+    const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.image);
+    if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
     const res = await fetch(`${GATEWAY}/images/generations`, {
       method: "POST",
       headers: { "Lovable-API-Key": key, "Content-Type": "application/json" },
@@ -231,11 +239,13 @@ export const pesquisarMercado = createServerFn({ method: "POST" })
       : "Todas";
     return { termo: d.termo.slice(0, 300), plataforma };
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("A inteligência artificial não está configurada.");
+    const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.marketResearch);
+    if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
     const res = await fetch(`${GATEWAY}/responses`, {
       method: "POST",
       headers: { "Lovable-API-Key": key, "Content-Type": "application/json" },
@@ -284,11 +294,16 @@ function validarVideo(data: unknown): VideoInput {
 export const criarVideo = createServerFn({ method: "POST" })
   .middleware([requireAuthenticatedUser])
   .inputValidator(validarVideo)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("A inteligência artificial não está configurada.");
+    const reservation = await reserveAiCredits(
+      context.userId,
+      videoCreditCost(data.duracao, "720p"),
+    );
+    if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
 
     const partes: unknown[] = [{ type: "text", text: data.pedido }];
     if (data.imagem) {

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/faq")({
       { property: "og:title", content: "Perguntas frequentes — T@arte" },
       {
         property: "og:description",
-        content: "Tudo sobre o painel de produtos em alta e os roteiros com IA do T@arte.",
+        content: "Tudo sobre a pesquisa de produtos e as ferramentas com IA do T@arte.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,7 +32,7 @@ function Faq() {
         <div className="mx-auto max-w-3xl px-5">
           <h1 className="font-display text-4xl font-bold">Perguntas frequentes</h1>
           <p className="mt-4 text-[15px] text-muted-foreground">
-            Se ficar qualquer dúvida, o suporte responde dentro do painel.
+            Veja as respostas mais importantes antes de escolher seu plano.
           </p>
         </div>
       </section>

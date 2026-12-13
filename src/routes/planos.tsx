@@ -11,7 +11,7 @@ export const Route = createFileRoute("/planos")({
       {
         name: "description",
         content:
-          "Mensal R$ 37, Trimestral R$ 97 ou Anual R$ 698, todos com os mesmos benefícios: libere o painel do TikTok Shop BR, os roteiros com IA.",
+          "Mensal R$ 37 ou Trimestral R$ 97, com pesquisa de produtos, roteiros, imagens e vídeos com IA.",
       },
       { property: "og:title", content: "Planos e preços — T@arte" },
       {
@@ -33,14 +33,14 @@ function Planos() {
         <div className="mx-auto max-w-6xl px-5 text-center">
           <h1 className="font-display text-4xl font-bold">Escolha seu acesso</h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] text-muted-foreground">
-            Todos os planos incluem os roteiros com IA e o painel diário do TikTok Shop
-            Brasil.
+            Todos os planos incluem pesquisa de produtos com fontes públicas,
+            roteiros e ferramentas de conteúdo com IA.
           </p>
         </div>
       </section>
 
       <section className="py-16">
-        <div className="mx-auto grid max-w-6xl gap-5 px-5 md:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-5 px-5 md:grid-cols-2">
           {planos.map((p) => (
             <div
               key={p.nome}
@@ -93,7 +93,7 @@ function Planos() {
           ))}
         </div>
         <p className="mt-8 text-center text-[13px] text-muted-foreground">
-          Pagamento único por ciclo · cancele quando quiser
+          Confira valor total, taxas e condições de renovação no checkout antes de confirmar · use o mesmo e-mail da compra para liberar o acesso
         </p>
       </section>
       <SiteFooter />

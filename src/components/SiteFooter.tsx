@@ -8,8 +8,8 @@ export function SiteFooter() {
           T<span className="text-gradient">@</span>arte
         </span>
         <p className="max-w-md text-[13px] text-muted-foreground">
-          Métricas de produtos em alta e roteiros com IA. Os números exibidos são
-          demonstrativos.
+          Pesquisa de produtos com fontes públicas e ferramentas de IA para criar
+          conteúdo. Resultados de vendas não são garantidos.
         </p>
         <div className="flex gap-5 text-[13px] text-muted-foreground">
           <Link to="/planos">Planos</Link>

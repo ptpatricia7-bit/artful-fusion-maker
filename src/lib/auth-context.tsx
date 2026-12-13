@@ -1,7 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 type AuthContextValue = {
@@ -25,6 +25,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const queryClient = useQueryClient();
+  const claimedForUser = useRef<string | null>(null);
+
+  const claimPurchase = (user: User) => {
+    if (claimedForUser.current === user.id) return;
+    claimedForUser.current = user.id;
+    void import("@/lib/cakto-claim.functions")
+      .then(({ reivindicarCompraCakto }) => reivindicarCompraCakto())
+      .then(() => queryClient.invalidateQueries())
+      .catch(() => undefined);
+  };
 
   useEffect(() => {
     let active = true;
@@ -33,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       setUser(data.user ?? null);
       setLoading(false);
-      if (data.user) void ensureProfile(data.user);
+      if (data.user) { void ensureProfile(data.user); claimPurchase(data.user); }
     });
 
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -42,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void router.invalidate();
       if (event !== "SIGNED_OUT") {
         void queryClient.invalidateQueries();
-        if (session?.user) window.setTimeout(() => void ensureProfile(session.user), 0);
+        if (session?.user) window.setTimeout(() => { void ensureProfile(session.user); claimPurchase(session.user); }, 0);
       }
     });
 

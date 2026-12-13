@@ -18,7 +18,7 @@ export const Route = createFileRoute("/entrar")({
       { title: "Entrar no T@arte" },
       {
         name: "description",
-        content: "Acesse seu painel do T@arte para ver o ranking do TikTok Shop e o Estúdio.",
+        content: "Acesse o T@arte para pesquisar produtos e criar conteúdo com IA.",
       },
       { property: "og:title", content: "Entrar no T@arte" },
       { property: "og:description", content: "Acesse o painel e o Estúdio do T@arte." },
