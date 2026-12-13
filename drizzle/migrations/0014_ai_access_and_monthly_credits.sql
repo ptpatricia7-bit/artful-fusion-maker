@@ -3,7 +3,7 @@
 -- service-role-only RPCs called by authenticated server functions, so a user
 -- cannot reset, lower, or bypass their own usage from the browser.
 
-CREATE TABLE public.ai_monthly_usage (
+CREATE TABLE IF NOT EXISTS public.ai_monthly_usage (
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   usage_month date NOT NULL,
   credits_used integer NOT NULL DEFAULT 0 CHECK (credits_used >= 0),
@@ -14,6 +14,7 @@ CREATE TABLE public.ai_monthly_usage (
 GRANT SELECT ON public.ai_monthly_usage TO authenticated;
 GRANT ALL ON public.ai_monthly_usage TO service_role;
 ALTER TABLE public.ai_monthly_usage ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users can read their own AI usage" ON public.ai_monthly_usage;
 CREATE POLICY "Users can read their own AI usage"
   ON public.ai_monthly_usage
   FOR SELECT TO authenticated
