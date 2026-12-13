@@ -16,6 +16,10 @@ export function countSpeechWords(script: string) {
   return script.trim().split(/\s+/).filter(Boolean).length;
 }
 
+export function motionFailureStatus(outcome: string | undefined) {
+  return outcome === "not_started" || outcome === "failed" ? "failed" as const : "unknown" as const;
+}
+
 export function validateMotion(data: unknown): MotionInput {
   if (!data || typeof data !== "object") throw new Error("Preencha a cena do vídeo.");
   const d = data as Record<string, unknown>;

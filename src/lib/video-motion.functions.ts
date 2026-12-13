@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { generateVideo, getVideo, downloadVideo, GatewayError } from "@lovable.dev/ai-gateway";
 import { requireAuthenticatedUser } from "@/lib/authenticated-server.middleware";
 import { pausedAiMessage, gatewayError } from "@/lib/ai-control.server";
-import { validateMotion, motionPrompt, parseMotionJob } from "@/lib/video-motion";
+import { validateMotion, motionPrompt, parseMotionJob, motionFailureStatus } from "@/lib/video-motion";
 
 async function safeError(error: unknown) {
   if (error instanceof GatewayError) {
@@ -12,7 +12,7 @@ async function safeError(error: unknown) {
       : status === 429 ? "Já existem vídeos sendo gerados. Aguarde e consulte o andamento."
       : "Não foi possível concluir o pedido de vídeo. Ele pode já ter sido iniciado; consulte o andamento antes de tentar de novo.";
     // Reuse the persistent credit/provider-denial pause without exposing provider internals.
-    return gatewayError(Response.json({ message, type: error.remote?.code ?? "" }, { status }));
+    return gatewayError(Response.json({ message, type: String(error.remote?.code ?? "") }, { status }));
   }
   return "Não foi possível concluir agora. Seu roteiro foi mantido; consulte o andamento antes de tentar novamente.";
 }
@@ -40,9 +40,10 @@ export const createMotionVideo = createServerFn({ method: "POST" })
       if (error) return { id: row.id, erro: "O vídeo foi iniciado, mas o andamento não foi salvo. Não gere outro agora." };
       return { id: row.id, erro: null };
     } catch (error) {
-      const definitive = error instanceof GatewayError && error.outcome === "not_started";
-      await supabaseAdmin.from("video_motion_jobs").update({ status: definitive ? "failed" : "unknown" }).eq("id", row.id).eq("user_id", context.userId);
-      return { id: null, erro: await safeError(error) };
+      const status = motionFailureStatus(error instanceof GatewayError ? error.outcome : undefined);
+      const recoveryId = error instanceof GatewayError ? error.ids?.jobId : undefined;
+      await supabaseAdmin.from("video_motion_jobs").update({ status, ...(recoveryId ? { provider_id: recoveryId } : {}) }).eq("id", row.id).eq("user_id", context.userId);
+      return { id: status === "unknown" ? row.id : null, erro: await safeError(error) };
     }
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateMotion, motionPrompt, speechWordLimit, parseMotionJob } from "../src/lib/video-motion";
+import { validateMotion, motionPrompt, speechWordLimit, parseMotionJob, motionFailureStatus } from "../src/lib/video-motion";
 
 const input = { pedido: "Uma apresentadora fala de frente para a câmera", roteiro: "Veja as novidades da T@arte.", duracao: "15s", formato: "9:16", resolucao: "1080p", personagem: "Voz brasileira natural" };
 describe("Vídeo com movimento e fala", () => {
@@ -27,5 +27,13 @@ describe("Vídeo com movimento e fala", () => {
   });
   it("recusa estado inesperado do serviço", () => {
     expect(() => parseMotionJob({ status: "made_up" })).toThrow();
+  });
+  it("libera um pedido definitivamente falhado sem manter bloqueio indevido", () => {
+    expect(motionFailureStatus("failed")).toBe("failed");
+    expect(motionFailureStatus("not_started")).toBe("failed");
+  });
+  it("mantém uma falha incerta em verificação para impedir geração duplicada", () => {
+    expect(motionFailureStatus("unknown")).toBe("unknown");
+    expect(motionFailureStatus(undefined)).toBe("unknown");
   });
 });
