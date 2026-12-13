@@ -39,3 +39,9 @@
 - Keep generators in a shared GeneratorTool with per-tool protected leaf routes; only quizzes are publishable, served by id from a public route with a CSP sandbox so shared scripts cannot touch the app origin.
 - Deliver synthesized audio through an authenticated raw server route with the shared AI pause check; this keeps binary audio outside RPC serialization and prevents blocked charges.
 - Render conversation mockups locally and export the preview with an embedded simulation label; this keeps editable images usable without AI credits and prevents unlabeled fictitious evidence.
+
+## Launch access and AI credits
+
+- Every paid AI generation must reserve access and monthly credits on the server before contacting Lovable or fal.ai; login alone is not a paid entitlement. Admins bypass the credit cap, while active subscribers share the launch budget in `src/lib/ai-credits.ts` until real provider costs are measured.
+- Subscription status uses the database spelling `cancelled`, not `canceled`.
+- Public copy must describe product research as on-demand research from public sources, with unconfirmed revenue treated as an estimate; do not claim a daily sales ranking unless a real data pipeline exists.

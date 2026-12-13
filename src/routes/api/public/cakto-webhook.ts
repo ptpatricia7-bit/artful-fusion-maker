@@ -42,10 +42,19 @@ function pick(obj: unknown, paths: string[][]): string | undefined {
 }
 
 function pickNumber(obj: unknown, paths: string[][]): number | undefined {
-  const v = pick(obj, paths);
-  if (v == null) return undefined;
-  const n = Number(String(v).replace(/[^\d.,-]/g, "").replace(",", "."));
-  return Number.isFinite(n) ? Math.round(n * 100) : undefined;
+  for (const path of paths) {
+    let cur: unknown = obj;
+    for (const key of path) {
+      if (cur == null || typeof cur !== "object") { cur = undefined; break; }
+      cur = (cur as Record<string, unknown>)[key];
+    }
+    if (typeof cur === "number" && Number.isFinite(cur)) return Math.round(cur * 100);
+    if (typeof cur === "string" && cur.trim()) {
+      const n = Number(cur.replace(/[^\d.,-]/g, "").replace(",", "."));
+      if (Number.isFinite(n)) return Math.round(n * 100);
+    }
+  }
+  return undefined;
 }
 
 export const Route = createFileRoute("/api/public/cakto-webhook")({
@@ -181,7 +190,7 @@ async function applySubscriptionChange(args: {
 
   const { data: existing } = await supabaseAdmin
     .from("user_subscriptions")
-    .select("id, plan_id")
+    .select("id, plan_id, status, current_period_end")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -191,9 +200,14 @@ async function applySubscriptionChange(args: {
     if (!existing) return true;
     const { error } = await supabaseAdmin
       .from("user_subscriptions")
-      .update({ status: "canceled", updated_at: new Date().toISOString() })
+      .update({ status: "cancelled", updated_at: new Date().toISOString() })
       .eq("id", existing.id);
     if (error) throw error;
+    return true;
+  }
+
+  if (existing?.status === "active" && existing.current_period_end === null) {
+    // Acesso permanente (ex.: Indica Vizinho) não deve ser encurtado.
     return true;
   }
 

@@ -68,32 +68,39 @@ export const criadores: Criador[] = [
 ];
 
 const beneficios = [
-  "Ranking de TOP produtos em alta",
-  "Roteirizar Vídeos e Lives com IA",
-  "Estúdio Visual, vídeos com IA e gravador",
-  "Geradores de páginas, áudio, produto, banner, quiz e conversas",
-  "Atualização diária dos dados",
-  "Cancele quando quiser",
+  "Pesquisa de produtos e criadores com fontes públicas",
+  "Roteiros de vídeos e lives com IA",
+  "Estúdio de conteúdo, imagens e vídeos com IA",
+  "80 créditos de IA por mês para usar nas ferramentas",
+  "Cofre de prompts e geradores extras",
+  "Acesso pelo período do plano contratado",
 ];
 
 export const planos = [
-  { nome: "Mensal", preco: "R$ 37", ciclo: "/mês", destaque: false, checkout: "https://pay.cakto.com.br/4ymqp6g_1325875", resumo: "Todos os benefícios, pagando mês a mês.", itens: beneficios },
-  { nome: "Trimestral", preco: "R$ 97", ciclo: "/3 meses", destaque: true, checkout: "https://pay.cakto.com.br/azdrhsv_1338960", resumo: "Todos os benefícios, por 3 meses.", itens: beneficios },
-  { nome: "Anual", preco: "R$ 698", ciclo: "/ano", destaque: false, checkout: "https://pay.cakto.com.br/7acds8w_1339007", resumo: "Todos os benefícios, por 12 meses.", itens: beneficios },
+  { nome: "Mensal", preco: "R$ 37", ciclo: "/mês", destaque: false, checkout: "https://pay.cakto.com.br/4ymqp6g_1325875", resumo: "Para conhecer a plataforma e testar sua rotina de conteúdo.", itens: beneficios },
+  { nome: "Trimestral", preco: "R$ 97", ciclo: "/3 meses", destaque: true, checkout: "https://pay.cakto.com.br/azdrhsv_1338960", resumo: "Equivale a cerca de R$ 32,33/mês, com tempo para testar e ajustar.", itens: beneficios },
 ];
 
 export const faq = [
   {
     q: "O que exatamente é o T@arte?",
-    a: "É um painel de produtos em alta com ferramentas de IA para criar roteiros, vídeos e imagens para redes sociais.",
+    a: "É uma plataforma para pesquisar produtos e criadores em fontes públicas e criar roteiros, vídeos, imagens e criativos com IA para redes sociais.",
   },
   {
-    q: "Com que frequência os dados são atualizados?",
-    a: "Todos os dias. Durante a madrugada as métricas de vendas do dia anterior são recolhidas e o ranking é recalculado.",
+    q: "De onde vêm as informações de produtos?",
+    a: "A pesquisa é feita sob demanda em fontes públicas do TikTok, Instagram e YouTube. Quando um faturamento não tem comprovação pública, ele deve ser tratado como estimativa, não como número garantido.",
   },
   {
     q: "Serve pra quem ainda não vende nada?",
-    a: "Sim. Quem está começando ganha mais: escolhe produto com base em faturamento real em vez de achismo e já sai com os ganchos que estão funcionando.",
+    a: "Sim. Você pode usar a pesquisa para escolher o que testar e os roteiros para começar a postar. A plataforma ajuda na decisão e na criação, mas não garante vendas.",
+  },
+  {
+    q: "Quantos créditos de IA eu recebo?",
+    a: "São 80 créditos por mês. Texto usa 1 crédito, pesquisa de mercado usa 3, imagem usa 5 e áudio usa 2. Vídeos usam mais créditos conforme duração e qualidade, e o limite renova no mês seguinte.",
+  },
+  {
+    q: "Como recebo o acesso depois de pagar?",
+    a: "Crie sua conta no T@arte com o mesmo e-mail usado na compra. Depois de entrar, o sistema procura o pagamento aprovado e libera o acesso automaticamente.",
   },
   {
     q: "Quem responde pela garantia dos produtos indicados?",

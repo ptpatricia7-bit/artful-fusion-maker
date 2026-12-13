@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAuthenticatedUser } from "@/lib/authenticated-server.middleware";
+import { reserveFalVideo } from "@/lib/access.server";
+import { AI_CREDIT_COSTS } from "@/lib/ai-credits";
 
 const FAL_QUEUE = "https://queue.fal.run";
 const MODELO = "fal-ai/ltx-video/image-to-video";
@@ -50,14 +52,14 @@ export const criarVideoFal = createServerFn({ method: "POST" })
     const key = process.env["FAL_KEY"];
     if (!key) return { erro: "A geração de vídeo não está configurada.", usados: null, pedido: null };
 
-    // Only this authenticated handler can reserve quota. The database upsert
-    // locks the account/day row, including across simultaneous requests.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: usados, error } = await supabaseAdmin.rpc("reserve_fal_video_quota", {
-      p_user_id: context.userId,
-    });
-    if (error) return { erro: "Não foi possível validar seu limite. Tente novamente.", usados: null, pedido: null };
-    if (usados === null) return { erro: "Você já iniciou 3 vídeos hoje. O limite será liberado amanhã, no horário de Brasília.", usados: 3, pedido: null };
+    // Paid access, monthly credits, and the three-per-day fal.ai cap are
+    // reserved atomically in the database, including across simultaneous
+    // requests. A refusal in one limit does not consume the other.
+    const reservation = await reserveFalVideo(context.userId, AI_CREDIT_COSTS.falVideo);
+    if (!reservation.ok) {
+      return { erro: reservation.erro, usados: reservation.dailyUsed, pedido: null };
+    }
+    const usados = reservation.dailyUsed;
 
     try {
     const res = await fetch(`${FAL_QUEUE}/${MODELO}`, {

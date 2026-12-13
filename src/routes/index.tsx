@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Descubra produtos em alta no T@arte e crie roteiros e vídeos com IA para postar todo dia.",
+          "Pesquise produtos em alta e crie roteiros, imagens e vídeos com IA para postar com mais direção.",
       },
       { property: "og:title", content: "T@arte — o que está vendendo agora no T@arte" },
       {
@@ -34,9 +34,9 @@ export const Route = createFileRoute("/")({
 });
 
 const praQuem = [
-  { t: "Criador de conteúdo", d: "Quer parar de gravar no escuro e postar todo dia com produto validado." },
-  { t: "Afiliado TikTok Shop", d: "Precisa saber qual produto paga bem e já converte hoje, não no mês passado." },
-  { t: "Loja e vendedor", d: "Quer achar criadores que faturam no seu nicho e ver o que a concorrência posta." },
+  { t: "Criador de conteúdo", d: "Quer parar de gravar no escuro e escolher melhor o que testar." },
+  { t: "Afiliado TikTok Shop", d: "Quer pesquisar produtos, sinais públicos de venda e criadores do nicho." },
+  { t: "Loja e vendedor", d: "Quer encontrar referências de criadores e formatos que funcionam no seu nicho." },
   { t: "Agência", d: "Gerencia vários perfis e precisa de volume de conteúdo sem inflar a equipe." },
 ];
 
@@ -117,18 +117,18 @@ function Home() {
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-28">
           <div>
             <h1 className="mt-6 font-display text-4xl leading-[1.05] font-bold sm:text-5xl lg:text-6xl">
-              Descubra os produtos que estão{" "}
-              <span className="text-gradient">em alta</span> no T<span className="text-gradient">@</span>arte
+              Pare de adivinhar o que postar.{" "}
+              <span className="text-gradient">Pesquise, crie e teste.</span>
             </h1>
             <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Pare de adivinhar. Veja o que está em alta e crie roteiros e vídeos com IA pra postar todo dia.
+              Pesquise produtos e criadores em fontes públicas e transforme a ideia em roteiro, imagem e vídeo com IA.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
-                to="/painel"
+                to="/planos"
                 className="glow rounded-full bg-gradient-neon px-6 py-3 text-sm font-semibold text-primary-foreground"
               >
-                Quero ver o que está vendendo agora
+                Ver os planos e começar
               </Link>
               <Link
                 to="/estudio"
@@ -143,7 +143,7 @@ function Home() {
           <div className="glass relative overflow-hidden rounded-3xl p-2">
             <img
               src={painelImageUrl}
-              alt="Painel do T@arte com ranking de produtos e métricas do TikTok Shop"
+              alt="Tela ilustrativa do T@arte"
               width={1280}
               height={960}
               className="w-full rounded-2xl"
@@ -161,7 +161,7 @@ function Home() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { to: "/roteirizador", t: "Roteirizador de vídeo com IA", d: "Gancho, corpo, CTA e legenda prontos pra gravar, do seu jeito." },
-              { to: "/produtos", t: "Produtos e vídeos", d: "Cada produto com faturamento, comissão e os vídeos que vendem ele." },
+              { to: "/produtos", t: "Pesquisa de produtos", d: "Produtos, criadores e sinais públicos de venda, com fontes para conferir." },
               { to: "/cabine", t: "Cabine de troca de roupas", d: "A IA veste a peça na sua foto — grave antes do produto chegar." },
               { to: "/criadores", t: "Criativos para redes sociais", d: "Crie conceito, texto, legenda e imagem para TikTok, Instagram e YouTube." },
               { to: "/cofre", t: "Cofre de Prompts", d: "Prompts prontos e um criador de prompts com IA sob medida." },
@@ -173,7 +173,7 @@ function Home() {
               { to: "/banner", t: "Gerador de Banner", d: "Crie imagens publicitárias para suas campanhas." },
               { to: "/quiz", t: "Criador de quiz", d: "Crie e baixe um quiz interativo sobre seu tema." },
               { to: "/conversas", t: "Gerador de Conversas", d: "Crie imagens de conversas do WhatsApp identificadas como simulação." },
-              { to: "/painel", t: "Painel diário", d: "Ranking recalculado toda madrugada com as vendas do dia." },
+              { to: "/painel", t: "Produtos selecionados", d: "Links de produtos indicados como afiliada, com compra feita na plataforma de origem." },
             ].map((f) => (
               <Link
                 key={f.to}

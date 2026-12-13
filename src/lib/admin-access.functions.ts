@@ -30,7 +30,13 @@ export const liberarAcessoManual = createServerFn({ method: "POST" })
       .eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
 
     if (!data.ativar) {
-      if (existing) await supabaseAdmin.from("user_subscriptions").update({ status: "canceled" }).eq("id", existing.id);
+      if (existing) {
+        const { error } = await supabaseAdmin
+          .from("user_subscriptions")
+          .update({ status: "cancelled", updated_at: new Date().toISOString() })
+          .eq("id", existing.id);
+        if (error) return { ok: false, msg: "Não foi possível cancelar o acesso agora." };
+      }
       return { ok: true, msg: "Acesso cancelado." };
     }
 

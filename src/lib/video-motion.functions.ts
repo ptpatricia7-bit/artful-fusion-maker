@@ -3,6 +3,8 @@ import { generateVideo, getVideo, downloadVideo, GatewayError } from "@lovable.d
 import { requireAuthenticatedUser } from "@/lib/authenticated-server.middleware";
 import { pausedAiMessage, gatewayError } from "@/lib/ai-control.server";
 import { validateMotion, motionPrompt, parseMotionJob, motionFailureStatus } from "@/lib/video-motion";
+import { reserveAiCredits } from "@/lib/access.server";
+import { videoCreditCost } from "@/lib/ai-credits";
 
 async function safeError(error: unknown) {
   if (error instanceof GatewayError) {
@@ -28,6 +30,14 @@ export const createMotionVideo = createServerFn({ method: "POST" })
     if (active) return active.provider_id ? { id: active.id, erro: null } : { id: null, erro: "Um pedido anterior ainda precisa ser verificado. Não iniciaremos outro vídeo para evitar cobrança duplicada." };
     const { data: row, error: reserveError } = await supabaseAdmin.from("video_motion_jobs").insert({ user_id: context.userId }).select("id").single();
     if (reserveError || !row) return { id: null, erro: "Já existe um pedido em andamento ou não foi possível reservá-lo. Consulte o andamento antes de tentar novamente." };
+    const reservation = await reserveAiCredits(
+      context.userId,
+      videoCreditCost(data.duracao, data.resolucao),
+    );
+    if (!reservation.ok) {
+      await supabaseAdmin.from("video_motion_jobs").update({ status: "failed" }).eq("id", row.id).eq("user_id", context.userId);
+      return { id: null, erro: reservation.erro };
+    }
     try {
       const input: ({ type: "text"; text: string } | { type: "image"; data: string; mime_type: string })[] = [{ type: "text", text: motionPrompt(data) }];
       if (data.imagem) {

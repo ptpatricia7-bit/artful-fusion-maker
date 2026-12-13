@@ -206,6 +206,28 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_monthly_usage: {
+        Row: {
+          credits_used: number
+          updated_at: string
+          usage_month: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          credits_used?: number
+          updated_at?: string
+          usage_month: string
+          user_id: string
+        }
+        Update: {
+          credits_used?: number
+          updated_at?: string
+          usage_month?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       fal_video_daily_usage: {
         Row: {
           updated_at: string
@@ -561,7 +583,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_active_tarte_access: { Args: { p_user_id: string }; Returns: boolean }
+      reserve_ai_credits: {
+        Args: { p_credits: number; p_limit: number; p_user_id: string }
+        Returns: Json
+      }
       reserve_fal_video_quota: { Args: { p_user_id: string }; Returns: number }
+      reserve_fal_video_with_credits: {
+        Args: { p_credits: number; p_limit: number; p_user_id: string }
+        Returns: Json
+      }
       set_affiliate_pix: { Args: { p_pix: string }; Returns: undefined }
     }
     Enums: {
