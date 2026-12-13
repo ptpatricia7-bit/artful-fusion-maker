@@ -92,8 +92,11 @@ function Planos() {
             </div>
           ))}
         </div>
-        <p className="mt-8 text-center text-[13px] text-muted-foreground">
-          Confira valor total, taxas e condições de renovação no checkout antes de confirmar · use o mesmo e-mail da compra para liberar o acesso
+        <p className="mx-auto mt-8 max-w-3xl text-center text-[13px] leading-relaxed text-muted-foreground">
+          No checkout da Cakto, o total é R$ 37,99 no mensal e R$ 97,99 no
+          trimestral, incluindo taxa de serviço de R$ 0,99. A assinatura renova
+          automaticamente até você cancelar e tem garantia de 7 dias. Use o
+          mesmo e-mail da compra para liberar o acesso.
         </p>
       </section>
       <SiteFooter />

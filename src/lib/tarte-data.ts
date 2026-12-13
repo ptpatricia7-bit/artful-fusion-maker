@@ -103,6 +103,10 @@ export const faq = [
     a: "Crie sua conta no T@arte com o mesmo e-mail usado na compra. Depois de entrar, o sistema procura o pagamento aprovado e libera o acesso automaticamente.",
   },
   {
+    q: "A assinatura tem garantia e posso cancelar?",
+    a: "Sim. A assinatura do T@arte tem garantia de 7 dias e renova automaticamente no fim de cada período até você cancelar. No checkout da Cakto, o total é R$ 37,99 no plano mensal e R$ 97,99 no trimestral, incluindo taxa de serviço de R$ 0,99.",
+  },
+  {
     q: "Quem responde pela garantia dos produtos indicados?",
     a: "Eu apenas indico esses produtos como afiliada. A garantia e o reembolso são responsabilidade da empresa ou plataforma onde você faz a compra, conforme as condições dela. Confira essas condições antes de comprar.",
   },
