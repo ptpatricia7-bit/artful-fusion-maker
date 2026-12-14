@@ -1,4 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  caktoCancellationOutcome,
+  caktoPeriodEnd,
+  classifyCaktoEvent,
+  verifyCaktoDelivery,
+} from "@/lib/cakto-events";
 
 // Webhook da Cakto: recebe avisos de venda e ativa/cancela assinaturas.
 // Segurança: assinatura HMAC-SHA256 (X-Cakto-Signature) ou campo `secret` no corpo,
@@ -10,30 +16,14 @@ const PLAN_BY_PRODUCT_ID: Record<string, number> = {
   "c643f676-1601-4371-a8a1-d30bfb29a76d": 69800, // Anual R$ 698
 };
 
-async function hmacSha256Hex(secret: string, data: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
 function pick(obj: unknown, paths: string[][]): string | undefined {
   for (const path of paths) {
     let cur: unknown = obj;
     for (const key of path) {
-      if (cur == null || typeof cur !== "object") { cur = undefined; break; }
+      if (cur == null || typeof cur !== "object") {
+        cur = undefined;
+        break;
+      }
       cur = (cur as Record<string, unknown>)[key];
     }
     if (typeof cur === "string" && cur.trim()) return cur.trim();
@@ -45,7 +35,10 @@ function pickNumber(obj: unknown, paths: string[][]): number | undefined {
   for (const path of paths) {
     let cur: unknown = obj;
     for (const key of path) {
-      if (cur == null || typeof cur !== "object") { cur = undefined; break; }
+      if (cur == null || typeof cur !== "object") {
+        cur = undefined;
+        break;
+      }
       cur = (cur as Record<string, unknown>)[key];
     }
     if (typeof cur === "number" && Number.isFinite(cur)) return Math.round(cur * 100);
@@ -85,15 +78,13 @@ export const Route = createFileRoute("/api/public/cakto-webhook")({
           return Response.json({ ok: true });
         }
 
-        let verified = false;
-        const sigMatch = signatureHeader.match(/^v1=([0-9a-f]{64})$/i);
-        if (sigMatch && sigMatch[1]) {
-          const expected = await hmacSha256Hex(secret, rawBody);
-          verified = timingSafeEqual(expected, sigMatch[1].toLowerCase());
-        }
-        if (!verified && typeof payload["secret"] === "string") {
-          verified = timingSafeEqual(payload["secret"] as string, secret);
-        }
+        const verified = await verifyCaktoDelivery({
+          secret,
+          rawBody,
+          signatureHeader,
+          timestampHeader: timestamp,
+          bodySecret: payload["secret"],
+        });
         if (!verified) {
           // Avisos sem assinatura válida são ignorados (nada é gravado nem liberado),
           // mas respondemos 200 para o teste de "Salvar" da Cakto não falhar.
@@ -104,51 +95,116 @@ export const Route = createFileRoute("/api/public/cakto-webhook")({
         const event = String(payload["event"] ?? "desconhecido");
         const data = (payload["data"] ?? payload) as Record<string, unknown>;
         const email = pick(data, [
-          ["customer", "email"], ["customer_email"], ["email"], ["buyer", "email"], ["client", "email"],
+          ["customer", "email"],
+          ["customer_email"],
+          ["email"],
+          ["buyer", "email"],
+          ["client", "email"],
         ])?.toLowerCase();
-        const orderId = pick(data, [["id"], ["order_id"], ["orderId"], ["transaction_id"], ["refId"]]);
-        const productId = pick(data, [["product", "id"], ["product_id"], ["productId"], ["offer", "id"]]);
-        const productName = pick(data, [["product", "name"], ["product_name"], ["productName"], ["offer", "name"]]);
-        const paymentMethod = pick(data, [["payment_method"], ["paymentMethod"], ["payment", "method"]]);
+        const orderId = pick(data, [
+          ["id"],
+          ["order_id"],
+          ["orderId"],
+          ["transaction_id"],
+          ["refId"],
+        ]);
+        const productId = pick(data, [
+          ["product", "id"],
+          ["product_id"],
+          ["productId"],
+          ["offer", "id"],
+        ]);
+        const productName = pick(data, [
+          ["product", "name"],
+          ["product_name"],
+          ["productName"],
+          ["offer", "name"],
+        ]);
+        const paymentMethod = pick(data, [
+          ["payment_method"],
+          ["paymentMethod"],
+          ["payment", "method"],
+        ]);
         const amountCents = pickNumber(data, [["amount"], ["total"], ["value"], ["price"]]);
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const action = classifyCaktoEvent(event);
 
-        const { data: inserted, error: insertError } = await supabaseAdmin
-          .from("cakto_events")
-          .insert({
-            event,
-            provider_order_id: orderId ?? null,
-            customer_email: email ?? null,
-            amount_cents: amountCents ?? null,
-            payment_method: paymentMethod ?? null,
-            product_id: productId ?? null,
-            product_name: productName ?? null,
-            payload: JSON.parse(rawBody),
-          })
-          .select("id")
-          .single();
-        if (insertError) {
-          console.error("[cakto-webhook] falha ao registrar evento", insertError.message);
-          return new Response("Erro interno.", { status: 500 });
+        // Deduplicação: retentativas/reenvios da Cakto trazem o mesmo
+        // data.id + evento. Um evento já processado nunca é reaplicado
+        // (não estende o período em duplicidade); um ainda não processado
+        // (ex.: compradora sem conta na primeira entrega) é reaproveitado.
+        let eventRowId: string | undefined;
+        if (orderId) {
+          const { data: duplicate } = await supabaseAdmin
+            .from("cakto_events")
+            .select("id, processed")
+            .eq("provider_order_id", orderId)
+            .eq("event", event)
+            .order("received_at", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (duplicate?.processed) return Response.json({ ok: true, duplicate: true });
+          eventRowId = duplicate?.id;
         }
 
-        const approved = /approved|aprovad|paid|pago|confirmed|confirmad/i.test(event);
-        const revoked = /refund|reembols|chargeback|estorno|cancel|expired|expirad/i.test(event);
+        if (!eventRowId) {
+          const { data: inserted, error: insertError } = await supabaseAdmin
+            .from("cakto_events")
+            .insert({
+              event,
+              provider_order_id: orderId ?? null,
+              customer_email: email ?? null,
+              amount_cents: amountCents ?? null,
+              payment_method: paymentMethod ?? null,
+              product_id: productId ?? null,
+              product_name: productName ?? null,
+              payload: JSON.parse(rawBody),
+            })
+            .select("id")
+            .single();
+          if (insertError) {
+            // Corrida entre duas entregas simultâneas: o índice único
+            // (provider_order_id, event) rejeita a segunda; reaproveita a
+            // linha existente em vez de falhar.
+            if (insertError.code === "23505" && orderId) {
+              const { data: existingRow } = await supabaseAdmin
+                .from("cakto_events")
+                .select("id, processed")
+                .eq("provider_order_id", orderId)
+                .eq("event", event)
+                .order("received_at", { ascending: true })
+                .limit(1)
+                .maybeSingle();
+              if (existingRow?.processed) return Response.json({ ok: true, duplicate: true });
+              eventRowId = existingRow?.id;
+            }
+            if (!eventRowId) {
+              console.error("[cakto-webhook] falha ao registrar evento", insertError.message);
+              return new Response("Erro interno.", { status: 500 });
+            }
+          } else {
+            eventRowId = inserted.id;
+          }
+        }
 
-        let processed = false;
-        if ((approved || revoked) && email) {
+        let processed = action === "ignore";
+        if (action !== "ignore" && email) {
           try {
             processed = await applySubscriptionChange({
-              email, productId, productName, amountCents, orderId, activate: approved,
+              email,
+              productId,
+              amountCents,
+              orderId,
+              action,
             });
           } catch (err) {
             console.error("[cakto-webhook] falha ao aplicar assinatura", err);
           }
         }
 
-        if (processed && inserted?.id) {
-          await supabaseAdmin.from("cakto_events").update({ processed: true }).eq("id", inserted.id);
+        if (processed && eventRowId) {
+          await supabaseAdmin.from("cakto_events").update({ processed: true }).eq("id", eventRowId);
         }
 
         return Response.json({ ok: true });
@@ -160,44 +216,35 @@ export const Route = createFileRoute("/api/public/cakto-webhook")({
 async function applySubscriptionChange(args: {
   email: string;
   productId?: string | undefined;
-  productName?: string | undefined;
   amountCents?: number | undefined;
   orderId?: string | undefined;
-  activate: boolean;
+  action: "activate" | "revoke" | "cancel_at_period_end";
 }): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   // Localiza o usuário pelo e-mail da compra.
-  const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({
+    page: 1,
+    perPage: 1000,
+  });
   if (usersError) throw usersError;
   const user = usersData.users.find((u) => u.email?.toLowerCase() === args.email);
   if (!user) return false; // comprador ainda não criou conta; evento fica registrado
 
-  // Identifica o plano pelo produto da Cakto (id → preço) ou pelo valor pago.
-  const priceCents = (args.productId && PLAN_BY_PRODUCT_ID[args.productId]) || args.amountCents;
-  let planId: string | undefined;
-  let billingMonths = 1;
-  if (priceCents) {
-    const { data: plan } = await supabaseAdmin
-      .from("subscription_plans")
-      .select("id, billing_months")
-      .eq("price_cents", priceCents)
-      .eq("active", true)
-      .limit(1)
-      .maybeSingle();
-    if (plan) { planId = plan.id; billingMonths = plan.billing_months; }
-  }
-
   const { data: existing } = await supabaseAdmin
     .from("user_subscriptions")
-    .select("id, plan_id, status, current_period_end")
+    .select("id, plan_id, status, current_period_start, current_period_end")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
-  if (!args.activate) {
-    if (!existing) return true;
+  const permanent = existing?.status === "active" && existing.current_period_end === null;
+
+  if (args.action === "revoke") {
+    // Reembolso/chargeback corta o acesso, mas nunca o acesso permanente
+    // (ex.: Indica Vizinho), que não veio desta compra.
+    if (!existing || permanent) return true;
     const { error } = await supabaseAdmin
       .from("user_subscriptions")
       .update({ status: "cancelled", updated_at: new Date().toISOString() })
@@ -206,36 +253,87 @@ async function applySubscriptionChange(args: {
     return true;
   }
 
-  if (existing?.status === "active" && existing.current_period_end === null) {
-    // Acesso permanente (ex.: Indica Vizinho) não deve ser encurtado.
+  if (args.action === "cancel_at_period_end") {
+    // Cancelar a renovação não corta o período já pago: o acesso continua
+    // até current_period_end e simplesmente não renova.
+    const outcome = caktoCancellationOutcome(existing, new Date());
+    if (outcome !== "mark_cancelled" || !existing) return true;
+    const { error } = await supabaseAdmin
+      .from("user_subscriptions")
+      .update({ status: "cancelled", updated_at: new Date().toISOString() })
+      .eq("id", existing.id);
+    if (error) throw error;
     return true;
   }
 
-  if (!planId) {
-    // Plano não identificado: mantém o plano atual, se houver.
-    planId = existing?.plan_id;
-    if (!planId) return false;
+  if (permanent) return true;
+
+  // Identifica o plano pelo produto da Cakto (id → preço) ou pelo valor pago.
+  const priceCents = (args.productId && PLAN_BY_PRODUCT_ID[args.productId]) || args.amountCents;
+  let planId: string | undefined;
+  let billingMonths: number | undefined;
+  if (priceCents) {
+    const { data: plan } = await supabaseAdmin
+      .from("subscription_plans")
+      .select("id, billing_months")
+      .eq("price_cents", priceCents)
+      .eq("active", true)
+      .limit(1)
+      .maybeSingle();
+    if (plan) {
+      planId = plan.id;
+      billingMonths = plan.billing_months;
+    }
   }
+  if (!planId && existing?.plan_id) {
+    // Plano não identificado pelo evento: mantém o plano atual e seu ciclo.
+    planId = existing.plan_id;
+    const { data: plan } = await supabaseAdmin
+      .from("subscription_plans")
+      .select("billing_months")
+      .eq("id", planId)
+      .maybeSingle();
+    billingMonths = plan?.billing_months;
+  }
+  if (!planId || !billingMonths) return false;
 
   const now = new Date();
-  const end = new Date(now);
-  end.setMonth(end.getMonth() + billingMonths);
+  const end = caktoPeriodEnd({
+    eventAt: now,
+    billingMonths,
+    existingStatus: existing?.status,
+    existingPeriodEnd: existing?.current_period_end,
+  });
+  if (!end) return true;
+
+  const extending =
+    existing?.status === "active" &&
+    existing.current_period_end &&
+    new Date(existing.current_period_end).getTime() > now.getTime();
 
   const row = {
     plan_id: planId,
     status: "active",
     provider: "cakto",
     provider_subscription_id: args.orderId ?? null,
-    current_period_start: now.toISOString(),
+    current_period_start:
+      extending && existing.current_period_start
+        ? existing.current_period_start
+        : now.toISOString(),
     current_period_end: end.toISOString(),
     updated_at: now.toISOString(),
   };
 
   if (existing) {
-    const { error } = await supabaseAdmin.from("user_subscriptions").update(row).eq("id", existing.id);
+    const { error } = await supabaseAdmin
+      .from("user_subscriptions")
+      .update(row)
+      .eq("id", existing.id);
     if (error) throw error;
   } else {
-    const { error } = await supabaseAdmin.from("user_subscriptions").insert({ ...row, user_id: user.id });
+    const { error } = await supabaseAdmin
+      .from("user_subscriptions")
+      .insert({ ...row, user_id: user.id });
     if (error) throw error;
   }
   return true;
