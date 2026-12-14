@@ -45,3 +45,4 @@
 - Every paid AI generation must reserve access and monthly credits on the server before contacting Lovable or fal.ai; login alone is not a paid entitlement. Admins bypass the credit cap, while active subscribers share the launch budget in `src/lib/ai-credits.ts` until real provider costs are measured.
 - Subscription status uses the database spelling `cancelled`, not `canceled`.
 - Public copy must describe product research as on-demand research from public sources, with unconfirmed revenue treated as an estimate; do not claim a daily sales ranking unless a real data pipeline exists.
+- Cakto events are classified by exact name in `src/lib/cakto-events.ts` (shared by webhook and claim): renewals/resumed/late-recovered extend access, only `refund`/`chargeback` revoke, `subscription_canceled` keeps access until the paid period ends, and deliveries deduplicate by `data.id` + event so retries never extend twice.
