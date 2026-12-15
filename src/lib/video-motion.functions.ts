@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAuthenticatedUser } from "@/lib/authenticated-server.middleware";
 import { validateMotion } from "@/lib/video-motion";
-import { VIDEO_SPEECH_UNAVAILABLE_MESSAGE } from "@/lib/gemini.server";
+import { VIDEO_SPEECH_UNAVAILABLE_MESSAGE } from "@/lib/fal-ai.server";
 
 /**
  * O vídeo com fala dependia do gateway do Lovable, cujos créditos do

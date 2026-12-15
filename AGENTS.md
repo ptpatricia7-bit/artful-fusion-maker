@@ -26,7 +26,7 @@
 
 ## AI availability
 
-- AI tools call providers directly with the project's own keys (`GEMINI_API_KEY` for text, market research, image and TTS via `src/lib/gemini.server.ts`; `FAL_KEY` for the fal.ai Studio) — never the Lovable AI gateway, whose free workspace credits ran out. Model names are env-configurable (`GEMINI_TEXT_MODEL`, `GEMINI_IMAGE_MODEL`, `GEMINI_TTS_MODEL`). Provider errors become friendly Portuguese messages without leaking response bodies or keys. The service-only `ai_gateway_control` pause row is still checked before AI calls; clearing a stale pause requires the owner to explicitly request a new attempt.
+- AI tools call fal.ai directly with the project's only own AI key (`FAL_KEY`, via `src/lib/fal-ai.server.ts`: OpenRouter router for text/market research, nano-banana for image edit/create, Kokoro Brazilian Portuguese for TTS, plus the fal.ai Studio) — never the Lovable AI gateway, whose free workspace credits ran out. No Gemini/OpenAI key exists in the project secrets. The text model is env-configurable (`FAL_TEXT_MODEL`, default `google/gemini-2.5-flash`). Provider errors become friendly Portuguese messages without leaking response bodies or keys. The service-only `ai_gateway_control` pause row is still checked before AI calls; clearing a stale pause requires the owner to explicitly request a new attempt.
 - Talking-video generation (motion video and the legacy `criarVideo`) has no direct provider wired yet: it returns a friendly temporarily-unavailable error before reserving credits or creating a job, pointing users to the fal.ai Studio. Already-saved motion videos remain downloadable.
 - Return text-generation gateway failures as an explicit error result for each tool to display rather than throwing into the preview error overlay; this keeps the tool visible when credits run out.
 
@@ -46,7 +46,7 @@
 
 ## Launch access and AI credits
 
-- Every paid AI generation must reserve access and monthly credits on the server before contacting Gemini or fal.ai; login alone is not a paid entitlement. Admins bypass the credit cap, while active subscribers share the launch budget in `src/lib/ai-credits.ts` until real provider costs are measured.
+- Every paid AI generation must reserve access and monthly credits on the server before contacting fal.ai; login alone is not a paid entitlement. Admins bypass the credit cap, while active subscribers share the launch budget in `src/lib/ai-credits.ts` until real provider costs are measured.
 - Subscription status uses the database spelling `cancelled`, not `canceled`.
 - Public copy must describe product research as on-demand research from public sources, with unconfirmed revenue treated as an estimate; do not claim a daily sales ranking unless a real data pipeline exists.
 - Cakto events are classified by exact name in `src/lib/cakto-events.ts` (shared by webhook and claim): renewals/resumed/late-recovered extend access, only `refund`/`chargeback` revoke, `subscription_canceled` keeps access until the paid period ends, and deliveries deduplicate by `data.id` + event so retries never extend twice.
