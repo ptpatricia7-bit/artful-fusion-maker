@@ -80,9 +80,24 @@ export async function falPost<T>(
     return { ok: false, erro: "A inteligência artificial não respondeu agora. Tente novamente." };
   }
   if (!res.ok) {
-    // Consome o corpo sem repassá-lo: ele pode conter detalhes internos.
-    await res.text().catch(() => "");
-    return { ok: false, erro: falErrorMessage(res.status), status: res.status };
+    // Diagnóstico temporário: mostra só o detalhe de validação do provedor
+    // (sem chave nem corpo completo) para corrigir a integração.
+    const raw = await res.text().catch(() => "");
+    let detail = "";
+    try {
+      const parsed = JSON.parse(raw) as { detail?: unknown; message?: unknown; error?: unknown };
+      const value = parsed.detail ?? parsed.message ?? parsed.error;
+      detail = typeof value === "string" ? value : JSON.stringify(value ?? "");
+    } catch {
+      detail = raw;
+    }
+    detail = detail.replace(/\s+/g, " ").slice(0, 220);
+    console.error("fal.ai error", res.status, detail);
+    return {
+      ok: false,
+      erro: detail ? `${falErrorMessage(res.status)} ${detail}` : falErrorMessage(res.status),
+      status: res.status,
+    };
   }
   const json = (await res.json().catch(() => null)) as T | null;
   if (!json)
