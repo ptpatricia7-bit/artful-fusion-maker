@@ -4,7 +4,7 @@
  */
 
 /** WhatsApp oficial de suporte (só dígitos, com DDI). Vazio = ainda não definido. */
-export const SUPPORT_WHATSAPP = "";
+export const SUPPORT_WHATSAPP = "5581979042264";
 
 export const AJUDANTE_MAX_MESSAGE_CHARS = 600;
 export const AJUDANTE_MAX_HISTORY_MESSAGES = 8;
