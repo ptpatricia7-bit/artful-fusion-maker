@@ -172,7 +172,7 @@ export const gerarImagemCriativo = createServerFn({ method: "POST" })
     if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
     const result = await falImageCreate(
       {
-        prompt: `Crie uma imagem publicitária profissional para ${data.rede}, formato ${data.formato}, divulgando ${data.produto}. ${data.conceito}. Sem logotipos inventados e sem textos ilegíveis. Composição pronta para redes sociais.`,
+        prompt: `Crie uma imagem publicitária profissional para ${data.rede}, formato ${data.formato}, divulgando ${data.produto}. ${data.conceito}. Sem logotipos inventados. Não escreva nenhum texto, palavra ou letra na imagem. Composição pronta para redes sociais.`,
       },
       { apiKey: key },
     );
@@ -210,7 +210,7 @@ export const pesquisarMercado = createServerFn({ method: "POST" })
     const result = await falText(
       {
         systemPrompt:
-          "Pesquise dados públicos recentes de social commerce usando a busca na web. Responda em português do Brasil. Diferencie fatos, sinais públicos e estimativas. Nunca invente faturamento. Inclua ao final, numa seção 'Fontes consultadas', as URLs completas das fontes usadas.",
+          "Pesquise dados públicos recentes de social commerce usando a busca na web. Responda em português do Brasil. Diferencie fatos, sinais públicos e estimativas. Nunca invente faturamento. Inclua ao final, numa seção 'Fontes consultadas', as URLs completas das fontes usadas. Escreva em texto simples, sem marcação Markdown: nada de asteriscos, cerquilhas ou tabelas.",
         prompt: `Pesquise ${data.termo} em ${data.plataforma === "Todas" ? "TikTok, Instagram e YouTube" : data.plataforma}. Mostre: produtos ou ofertas em alta, sinais de vendas/faturamento disponíveis publicamente, criadores ou canais que mais se destacam, formatos de conteúdo vencedores e oportunidades práticas. Seja objetivo e cite as fontes com URLs.`,
         enableWebSearch: true,
       },
