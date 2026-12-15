@@ -33,11 +33,11 @@ describe("Provedor direto de IA (fal.ai com FAL_KEY)", () => {
   });
 
   it("usa modelo de texto padrão e aceita troca por variável de ambiente", () => {
-    expect(falTextModel({})).toBe("google/gemini-2.5-flash");
+    expect(falTextModel({})).toBe("google/gemini-3.8-flash");
     expect(falTextModel({ FAL_TEXT_MODEL: "openai/gpt-5-mini" })).toBe("openai/gpt-5-mini");
     // Valor inválido cai para o padrão em vez de quebrar a chamada.
-    expect(falTextModel({ FAL_TEXT_MODEL: "../outro" })).toBe("google/gemini-2.5-flash");
-    expect(falTextModel({ FAL_TEXT_MODEL: "com espaço" })).toBe("google/gemini-2.5-flash");
+    expect(falTextModel({ FAL_TEXT_MODEL: "../outro" })).toBe("google/gemini-3.8-flash");
+    expect(falTextModel({ FAL_TEXT_MODEL: "com espaço" })).toBe("google/gemini-3.8-flash");
   });
 
   it("texto chama o roteador com Authorization: Key e extrai output", async () => {
@@ -55,7 +55,7 @@ describe("Provedor direto de IA (fal.ai com FAL_KEY)", () => {
     expect(body).toMatchObject({
       prompt: "crie um roteiro",
       system_prompt: "seja direta",
-      model: "google/gemini-2.5-flash",
+      model: "google/gemini-3.8-flash",
     });
     expect(body).not.toHaveProperty("enable_web_search");
   });
