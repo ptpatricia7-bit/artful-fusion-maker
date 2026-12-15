@@ -42,7 +42,7 @@ export function falErrorMessage(status: number): string {
     return "A inteligência artificial não está disponível agora. Tente novamente mais tarde.";
   }
   if (status >= 500) return "A inteligência artificial não respondeu agora. Tente novamente.";
-  return "Não foi possível concluir com a inteligência artificial agora. Tente novamente.";
+  return `Não foi possível concluir com a inteligência artificial agora. Tente novamente. (código ${status})`;
 }
 
 export type FalResult<T> = { ok: true; json: T } | { ok: false; erro: string; status?: number };
