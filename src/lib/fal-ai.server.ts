@@ -93,11 +93,7 @@ export async function falPost<T>(
     }
     detail = detail.replace(/\s+/g, " ").slice(0, 220);
     console.error("fal.ai error", res.status, detail);
-    return {
-      ok: false,
-      erro: detail ? `${falErrorMessage(res.status)} ${detail}` : falErrorMessage(res.status),
-      status: res.status,
-    };
+    return { ok: false, erro: falErrorMessage(res.status), status: res.status };
   }
   const json = (await res.json().catch(() => null)) as T | null;
   if (!json)
@@ -124,6 +120,8 @@ export async function falText(
       prompt: input.prompt,
       ...(input.systemPrompt ? { system_prompt: input.systemPrompt } : {}),
       model: input.model ?? falTextModel(),
+      // O endpoint exige reasoning ligado; sem isso ele devolve 422.
+      reasoning: true,
       ...(input.maxTokens ? { max_tokens: input.maxTokens } : {}),
       ...(input.enableWebSearch ? { enable_web_search: true } : {}),
     },
