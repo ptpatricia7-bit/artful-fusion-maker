@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,6 +8,7 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
 ## Authentication architecture
@@ -24,7 +26,8 @@
 
 ## AI availability
 
-- Persist workspace credit or provider-denial pauses in the service-only `ai_gateway_control` row and check it before every AI call; this prevents repeat charges or blocked requests across reloads and process restarts. Resume only after access is restored and the owner explicitly requests a new attempt.
+- AI tools call providers directly with the project's own keys (`GEMINI_API_KEY` for text, market research, image and TTS via `src/lib/gemini.server.ts`; `FAL_KEY` for the fal.ai Studio) — never the Lovable AI gateway, whose free workspace credits ran out. Model names are env-configurable (`GEMINI_TEXT_MODEL`, `GEMINI_IMAGE_MODEL`, `GEMINI_TTS_MODEL`). Provider errors become friendly Portuguese messages without leaking response bodies or keys. The service-only `ai_gateway_control` pause row is still checked before AI calls; clearing a stale pause requires the owner to explicitly request a new attempt.
+- Talking-video generation (motion video and the legacy `criarVideo`) has no direct provider wired yet: it returns a friendly temporarily-unavailable error before reserving credits or creating a job, pointing users to the fal.ai Studio. Already-saved motion videos remain downloadable.
 - Return text-generation gateway failures as an explicit error result for each tool to display rather than throwing into the preview error overlay; this keeps the tool visible when credits run out.
 
 ## Protected server calls
@@ -33,6 +36,7 @@
 - Reserve fal.ai daily quota atomically through a service-role-only database RPC after validating the user, before contacting fal.ai; browser storage and concurrent requests must never bypass the cap. Read usage through owner-scoped RLS, and retain reservations after uncertain provider failures to prevent extra billable requests.
 
 ## Download generators
+
 - Generate animated dialogue through the dedicated authenticated motion-video functions and SDK, saving owner-scoped jobs and private media; keep legacy recording and the fal.ai Studio tab separate so their rules stay unchanged.
 - Compose video narration in the browser using the existing authenticated audio endpoint; preserve the full speech and hold the final frame instead of truncating longer scripts.
 - Use ShareCreation for generated text and media: text opens a manual WhatsApp link, files are prepared before the user's share gesture with download fallback; opening the share menu never proves delivery.
@@ -42,7 +46,7 @@
 
 ## Launch access and AI credits
 
-- Every paid AI generation must reserve access and monthly credits on the server before contacting Lovable or fal.ai; login alone is not a paid entitlement. Admins bypass the credit cap, while active subscribers share the launch budget in `src/lib/ai-credits.ts` until real provider costs are measured.
+- Every paid AI generation must reserve access and monthly credits on the server before contacting Gemini or fal.ai; login alone is not a paid entitlement. Admins bypass the credit cap, while active subscribers share the launch budget in `src/lib/ai-credits.ts` until real provider costs are measured.
 - Subscription status uses the database spelling `cancelled`, not `canceled`.
 - Public copy must describe product research as on-demand research from public sources, with unconfirmed revenue treated as an estimate; do not claim a daily sales ranking unless a real data pipeline exists.
 - Cakto events are classified by exact name in `src/lib/cakto-events.ts` (shared by webhook and claim): renewals/resumed/late-recovered extend access, only `refund`/`chargeback` revoke, `subscription_canceled` keeps access until the paid period ends, and deliveries deduplicate by `data.id` + event so retries never extend twice.
