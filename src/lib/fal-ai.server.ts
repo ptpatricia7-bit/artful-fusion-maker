@@ -32,7 +32,7 @@ export function falApiKey(env: Env = process.env): string | null {
 
 export function falTextModel(env: Env = process.env): string {
   const value = env["FAL_TEXT_MODEL"]?.trim();
-  return value && TEXT_MODEL_PATTERN.test(value) ? value : "google/gemini-2.5-flash";
+  return value && TEXT_MODEL_PATTERN.test(value) ? value : "google/gemini-3.8-flash";
 }
 
 /** Mensagem amigável por status HTTP, sem vazar o corpo do erro. */
