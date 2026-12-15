@@ -6,15 +6,12 @@ import { AI_CREDIT_COSTS } from "@/lib/ai-credits";
 import {
   AI_NOT_CONFIGURED_MESSAGE,
   VIDEO_SPEECH_UNAVAILABLE_MESSAGE,
-  geminiApiKey,
-  geminiGenerateContent,
-  geminiGroundingSources,
-  geminiImageModel,
-  geminiResponseImage,
-  geminiResponseText,
-  geminiTextModel,
-  parseImageDataUrl,
-} from "@/lib/gemini.server";
+  falApiKey,
+  falImageCreate,
+  falImageEdit,
+  falText,
+  isImageDataUrl,
+} from "@/lib/fal-ai.server";
 
 type TextoInput = { sistema: string; pedido: string };
 
@@ -36,33 +33,22 @@ export const gerarTexto = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) return { texto: "", erro: paused };
-    const key = geminiApiKey();
+    const key = falApiKey();
     if (!key) return { texto: "", erro: AI_NOT_CONFIGURED_MESSAGE };
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.text);
     if (!reservation.ok) return { texto: "", erro: reservation.erro };
 
-    const result = await geminiGenerateContent({
-      model: geminiTextModel(),
-      apiKey: key,
-      body: {
-        systemInstruction: {
-          parts: [
-            {
-              text:
-                (data.sistema || "Você é especialista em conteúdo que vende nas redes sociais.") +
-                " Responda em português do Brasil, direto ao ponto, com títulos curtos e sem asteriscos.",
-            },
-          ],
-        },
-        contents: [{ role: "user", parts: [{ text: data.pedido }] }],
+    const result = await falText(
+      {
+        systemPrompt:
+          (data.sistema || "Você é especialista em conteúdo que vende nas redes sociais.") +
+          " Responda em português do Brasil, direto ao ponto, com títulos curtos e sem asteriscos.",
+        prompt: data.pedido,
       },
-    });
+      { apiKey: key },
+    );
     if (!result.ok) return { texto: "", erro: result.erro };
-
-    const texto = geminiResponseText(result.json);
-    if (!texto)
-      return { texto: "", erro: "A inteligência artificial devolveu uma resposta vazia." };
-    return { texto };
+    return { texto: result.texto };
   });
 
 const MODOS_ESTUDIO = [
@@ -135,33 +121,30 @@ export const gerarImagemEstudio = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
-    const key = geminiApiKey();
+    const key = falApiKey();
     if (!key) throw new Error(AI_NOT_CONFIGURED_MESSAGE);
-    const principal = parseImageDataUrl(data.imagem);
-    if (!principal) throw new Error("Envie a imagem principal para começar.");
-    const referencia = data.referencia ? parseImageDataUrl(data.referencia) : null;
-    if (data.referencia && !referencia) {
+    if (!isImageDataUrl(data.imagem)) throw new Error("Envie a imagem principal para começar.");
+    if (data.referencia && !isImageDataUrl(data.referencia)) {
       throw new Error("A imagem de referência está em um formato não suportado.");
     }
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.image);
     if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
 
-    const parts: unknown[] = [{ text: criarPromptEstudio(data) }, { inlineData: principal }];
-    if (referencia) parts.push({ inlineData: referencia });
-
-    const result = await geminiGenerateContent({
-      model: geminiImageModel(),
-      apiKey: key,
-      body: {
-        contents: [{ role: "user", parts }],
-        generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+    const result = await falImageEdit(
+      {
+        prompt: criarPromptEstudio(data),
+        imageUrls: data.referencia ? [data.imagem, data.referencia] : [data.imagem],
       },
-    });
-    if (!result.ok) throw new Error(result.erro);
-
-    const imagem = geminiResponseImage(result.json);
-    if (!imagem) throw new Error("Não foi possível criar a imagem. Tente outra foto ou descrição.");
-    return { imagem: `data:${imagem.mimeType};base64,${imagem.data}` };
+      { apiKey: key },
+    );
+    if (!result.ok) {
+      throw new Error(
+        result.erro === "Não foi possível criar a imagem agora."
+          ? "Não foi possível criar a imagem. Tente outra foto ou descrição."
+          : result.erro,
+      );
+    }
+    return { imagem: result.imagem };
   });
 
 type CriativoInput = { produto: string; rede: string; formato: string; conceito: string };
@@ -183,31 +166,24 @@ export const gerarImagemCriativo = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
-    const key = geminiApiKey();
+    const key = falApiKey();
     if (!key) throw new Error(AI_NOT_CONFIGURED_MESSAGE);
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.image);
     if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
-    const result = await geminiGenerateContent({
-      model: geminiImageModel(),
-      apiKey: key,
-      body: {
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `Crie uma imagem publicitária profissional para ${data.rede}, formato ${data.formato}, divulgando ${data.produto}. ${data.conceito}. Sem logotipos inventados e sem textos ilegíveis. Composição pronta para redes sociais.`,
-              },
-            ],
-          },
-        ],
-        generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+    const result = await falImageCreate(
+      {
+        prompt: `Crie uma imagem publicitária profissional para ${data.rede}, formato ${data.formato}, divulgando ${data.produto}. ${data.conceito}. Sem logotipos inventados e sem textos ilegíveis. Composição pronta para redes sociais.`,
       },
-    });
-    if (!result.ok) throw new Error(result.erro);
-    const imagem = geminiResponseImage(result.json);
-    if (!imagem) throw new Error("Não foi possível criar a imagem do criativo.");
-    return { imagem: `data:${imagem.mimeType};base64,${imagem.data}` };
+      { apiKey: key },
+    );
+    if (!result.ok) {
+      throw new Error(
+        result.erro === "Não foi possível criar a imagem agora."
+          ? "Não foi possível criar a imagem do criativo."
+          : result.erro,
+      );
+    }
+    return { imagem: result.imagem };
   });
 
 type PesquisaInput = { termo: string; plataforma: string };
@@ -227,40 +203,21 @@ export const pesquisarMercado = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
-    const key = geminiApiKey();
+    const key = falApiKey();
     if (!key) throw new Error(AI_NOT_CONFIGURED_MESSAGE);
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.marketResearch);
     if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
-    const result = await geminiGenerateContent({
-      model: geminiTextModel(),
-      apiKey: key,
-      body: {
-        systemInstruction: {
-          parts: [
-            {
-              text: "Pesquise dados públicos recentes de social commerce usando a busca. Responda em português do Brasil. Diferencie fatos, sinais públicos e estimativas. Nunca invente faturamento. Inclua ao final as URLs das fontes consultadas.",
-            },
-          ],
-        },
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `Pesquise ${data.termo} em ${data.plataforma === "Todas" ? "TikTok, Instagram e YouTube" : data.plataforma}. Mostre: produtos ou ofertas em alta, sinais de vendas/faturamento disponíveis publicamente, criadores ou canais que mais se destacam, formatos de conteúdo vencedores e oportunidades práticas. Seja objetivo.`,
-              },
-            ],
-          },
-        ],
-        tools: [{ google_search: {} }],
+    const result = await falText(
+      {
+        systemPrompt:
+          "Pesquise dados públicos recentes de social commerce usando a busca na web. Responda em português do Brasil. Diferencie fatos, sinais públicos e estimativas. Nunca invente faturamento. Inclua ao final, numa seção 'Fontes consultadas', as URLs completas das fontes usadas.",
+        prompt: `Pesquise ${data.termo} em ${data.plataforma === "Todas" ? "TikTok, Instagram e YouTube" : data.plataforma}. Mostre: produtos ou ofertas em alta, sinais de vendas/faturamento disponíveis publicamente, criadores ou canais que mais se destacam, formatos de conteúdo vencedores e oportunidades práticas. Seja objetivo e cite as fontes com URLs.`,
+        enableWebSearch: true,
       },
-    });
+      { apiKey: key },
+    );
     if (!result.ok) throw new Error(result.erro);
-    let texto = geminiResponseText(result.json);
-    if (!texto) throw new Error("A pesquisa não encontrou informações suficientes.");
-    const fontes = geminiGroundingSources(result.json).filter((url) => !texto.includes(url));
-    if (fontes.length) texto += `\n\nFontes consultadas:\n${fontes.join("\n")}`;
-    return { texto };
+    return { texto: result.texto };
   });
 
 type VideoInput = { pedido: string; duracao: string; formato: string; imagem?: string | undefined };

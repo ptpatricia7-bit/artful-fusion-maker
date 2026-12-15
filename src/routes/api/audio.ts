@@ -27,8 +27,8 @@ export const Route = createFileRoute("/api/audio")({
           const { pausedAiMessage } = await import("@/lib/ai-control.server");
           const paused = await pausedAiMessage();
           if (paused) return Response.json({ erro: paused }, { status: 402 });
-          const { geminiApiKey } = await import("@/lib/gemini.server");
-          const apiKey = geminiApiKey();
+          const { falApiKey } = await import("@/lib/fal-ai.server");
+          const apiKey = falApiKey();
           if (!apiKey)
             return Response.json(
               { erro: "A inteligência artificial não está configurada." },
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/api/audio")({
           }
           const { requestSpeech } = await import("@/lib/speech/speech-request.server");
           const upstream = await requestSpeech(
-            { apiKey, voice: body.voz === "Puck" ? "Puck" : "Kore" },
+            { apiKey, voice: typeof body.voz === "string" ? body.voz : "Kore" },
             body.texto,
           );
           if (!upstream.ok) return upstream;
