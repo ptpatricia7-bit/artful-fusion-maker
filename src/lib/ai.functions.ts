@@ -1,10 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAuthenticatedUser } from "@/lib/authenticated-server.middleware";
-import { gatewayError, pausedAiMessage } from "@/lib/ai-control.server";
+import { pausedAiMessage } from "@/lib/ai-control.server";
 import { reserveAiCredits } from "@/lib/access.server";
-import { AI_CREDIT_COSTS, videoCreditCost } from "@/lib/ai-credits";
-
-const GATEWAY = "https://ai.gateway.lovable.dev/v1";
+import { AI_CREDIT_COSTS } from "@/lib/ai-credits";
+import {
+  AI_NOT_CONFIGURED_MESSAGE,
+  VIDEO_SPEECH_UNAVAILABLE_MESSAGE,
+  geminiApiKey,
+  geminiGenerateContent,
+  geminiGroundingSources,
+  geminiImageModel,
+  geminiResponseImage,
+  geminiResponseText,
+  geminiTextModel,
+  parseImageDataUrl,
+} from "@/lib/gemini.server";
 
 type TextoInput = { sistema: string; pedido: string };
 
@@ -19,37 +29,6 @@ function validarTexto(data: unknown): TextoInput {
   };
 }
 
-async function lerRespostaEmFluxo(res: Response) {
-  if (!res.body) return "";
-  const leitor = res.body.pipeThrough(new TextDecoderStream()).getReader();
-  let restante = "";
-  let texto = "";
-  while (true) {
-    const { value, done } = await leitor.read();
-    if (done) break;
-    restante += value;
-    const linhas = restante.split("\n");
-    restante = linhas.pop() ?? "";
-    for (const linha of linhas) {
-      if (!linha.startsWith("data: ") || linha === "data: [DONE]") continue;
-      try {
-        const evento = JSON.parse(linha.slice(6)) as {
-          type?: string;
-          delta?: string;
-          response?: { output_text?: string };
-        };
-        if (evento.type === "response.output_text.delta" && evento.delta) texto += evento.delta;
-        if (!texto && evento.type === "response.completed" && evento.response?.output_text) {
-          texto = evento.response.output_text;
-        }
-      } catch {
-        // Eventos incompletos ou sem texto podem ser ignorados.
-      }
-    }
-  }
-  return texto.trim();
-}
-
 /** Gera texto (roteiros, análises, prompts) com a IA integrada. */
 export const gerarTexto = createServerFn({ method: "POST" })
   .middleware([requireAuthenticatedUser])
@@ -57,31 +36,32 @@ export const gerarTexto = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) return { texto: "", erro: paused };
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) return { texto: "", erro: "A inteligência artificial não está configurada." };
+    const key = geminiApiKey();
+    if (!key) return { texto: "", erro: AI_NOT_CONFIGURED_MESSAGE };
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.text);
     if (!reservation.ok) return { texto: "", erro: reservation.erro };
 
-    const res = await fetch(`${GATEWAY}/responses`, {
-      method: "POST",
-      headers: { "Lovable-API-Key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "openai/gpt-6-astra",
-        input: [
-          { role: "developer", content: (data.sistema || "Você é especialista em conteúdo que vende nas redes sociais.") + " Responda em português do Brasil, direto ao ponto, com títulos curtos e sem asteriscos." },
-          { role: "user", content: data.pedido },
-        ],
-        stream: true,
-        reasoning: { effort: "medium", summary: "auto" },
-        include: ["reasoning.encrypted_content"],
-        store: false,
-      }),
+    const result = await geminiGenerateContent({
+      model: geminiTextModel(),
+      apiKey: key,
+      body: {
+        systemInstruction: {
+          parts: [
+            {
+              text:
+                (data.sistema || "Você é especialista em conteúdo que vende nas redes sociais.") +
+                " Responda em português do Brasil, direto ao ponto, com títulos curtos e sem asteriscos.",
+            },
+          ],
+        },
+        contents: [{ role: "user", parts: [{ text: data.pedido }] }],
+      },
     });
+    if (!result.ok) return { texto: "", erro: result.erro };
 
-    if (!res.ok) return { texto: "", erro: await gatewayError(res) };
-
-    const texto = await lerRespostaEmFluxo(res);
-    if (!texto) return { texto: "", erro: "A inteligência artificial devolveu uma resposta vazia." };
+    const texto = geminiResponseText(result.json);
+    if (!texto)
+      return { texto: "", erro: "A inteligência artificial devolveu uma resposta vazia." };
     return { texto };
   });
 
@@ -155,35 +135,33 @@ export const gerarImagemEstudio = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("A inteligência artificial não está configurada.");
+    const key = geminiApiKey();
+    if (!key) throw new Error(AI_NOT_CONFIGURED_MESSAGE);
+    const principal = parseImageDataUrl(data.imagem);
+    if (!principal) throw new Error("Envie a imagem principal para começar.");
+    const referencia = data.referencia ? parseImageDataUrl(data.referencia) : null;
+    if (data.referencia && !referencia) {
+      throw new Error("A imagem de referência está em um formato não suportado.");
+    }
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.image);
     if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
 
-    const conteudo: unknown[] = [
-      { type: "text", text: criarPromptEstudio(data) },
-      { type: "image_url", image_url: { url: data.imagem } },
-    ];
-    if (data.referencia) {
-      conteudo.push({ type: "image_url", image_url: { url: data.referencia } });
-    }
+    const parts: unknown[] = [{ text: criarPromptEstudio(data) }, { inlineData: principal }];
+    if (referencia) parts.push({ inlineData: referencia });
 
-    const res = await fetch(`${GATEWAY}/images/generations`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-3-pro-image",
-        messages: [{ role: "user", content: conteudo }],
-        modalities: ["image", "text"],
-      }),
+    const result = await geminiGenerateContent({
+      model: geminiImageModel(),
+      apiKey: key,
+      body: {
+        contents: [{ role: "user", parts }],
+        generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+      },
     });
+    if (!result.ok) throw new Error(result.erro);
 
-    if (!res.ok) throw new Error(await gatewayError(res));
-
-    const json = (await res.json()) as { data?: { b64_json?: string }[] };
-    const b64 = json.data?.[0]?.b64_json;
-    if (!b64) throw new Error("Não foi possível criar a imagem. Tente outra foto ou descrição.");
-    return { imagem: `data:image/png;base64,${b64}` };
+    const imagem = geminiResponseImage(result.json);
+    if (!imagem) throw new Error("Não foi possível criar a imagem. Tente outra foto ou descrição.");
+    return { imagem: `data:${imagem.mimeType};base64,${imagem.data}` };
   });
 
 type CriativoInput = { produto: string; rede: string; formato: string; conceito: string };
@@ -205,24 +183,31 @@ export const gerarImagemCriativo = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("A inteligência artificial não está configurada.");
+    const key = geminiApiKey();
+    if (!key) throw new Error(AI_NOT_CONFIGURED_MESSAGE);
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.image);
     if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
-    const res = await fetch(`${GATEWAY}/images/generations`, {
-      method: "POST",
-      headers: { "Lovable-API-Key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "openai/gpt-image-2.5-sunburst",
-        prompt: `Crie uma imagem publicitária profissional para ${data.rede}, formato ${data.formato}, divulgando ${data.produto}. ${data.conceito}. Sem logotipos inventados e sem textos ilegíveis. Composição pronta para redes sociais.`,
-      }),
+    const result = await geminiGenerateContent({
+      model: geminiImageModel(),
+      apiKey: key,
+      body: {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Crie uma imagem publicitária profissional para ${data.rede}, formato ${data.formato}, divulgando ${data.produto}. ${data.conceito}. Sem logotipos inventados e sem textos ilegíveis. Composição pronta para redes sociais.`,
+              },
+            ],
+          },
+        ],
+        generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+      },
     });
-    if (!res.ok) throw new Error(await gatewayError(res));
-    const json = (await res.json()) as { data?: { b64_json?: string; url?: string }[] };
-    const item = json.data?.[0];
-    const imagem = item?.b64_json ? `data:image/png;base64,${item.b64_json}` : item?.url;
+    if (!result.ok) throw new Error(result.erro);
+    const imagem = geminiResponseImage(result.json);
     if (!imagem) throw new Error("Não foi possível criar a imagem do criativo.");
-    return { imagem };
+    return { imagem: `data:${imagem.mimeType};base64,${imagem.data}` };
   });
 
 type PesquisaInput = { termo: string; plataforma: string };
@@ -242,36 +227,39 @@ export const pesquisarMercado = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const paused = await pausedAiMessage();
     if (paused) throw new Error(paused);
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("A inteligência artificial não está configurada.");
+    const key = geminiApiKey();
+    if (!key) throw new Error(AI_NOT_CONFIGURED_MESSAGE);
     const reservation = await reserveAiCredits(context.userId, AI_CREDIT_COSTS.marketResearch);
     if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
-    const res = await fetch(`${GATEWAY}/responses`, {
-      method: "POST",
-      headers: { "Lovable-API-Key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "openai/gpt-6-astra",
-        input: [
-          {
-            role: "developer",
-            content:
-              "Pesquise dados públicos recentes de social commerce. Responda em português do Brasil. Diferencie fatos, sinais públicos e estimativas. Nunca invente faturamento. Inclua ao final as URLs das fontes consultadas.",
-          },
+    const result = await geminiGenerateContent({
+      model: geminiTextModel(),
+      apiKey: key,
+      body: {
+        systemInstruction: {
+          parts: [
+            {
+              text: "Pesquise dados públicos recentes de social commerce usando a busca. Responda em português do Brasil. Diferencie fatos, sinais públicos e estimativas. Nunca invente faturamento. Inclua ao final as URLs das fontes consultadas.",
+            },
+          ],
+        },
+        contents: [
           {
             role: "user",
-            content: `Pesquise ${data.termo} em ${data.plataforma === "Todas" ? "TikTok, Instagram e YouTube" : data.plataforma}. Mostre: produtos ou ofertas em alta, sinais de vendas/faturamento disponíveis publicamente, criadores ou canais que mais se destacam, formatos de conteúdo vencedores e oportunidades práticas. Seja objetivo.`,
+            parts: [
+              {
+                text: `Pesquise ${data.termo} em ${data.plataforma === "Todas" ? "TikTok, Instagram e YouTube" : data.plataforma}. Mostre: produtos ou ofertas em alta, sinais de vendas/faturamento disponíveis publicamente, criadores ou canais que mais se destacam, formatos de conteúdo vencedores e oportunidades práticas. Seja objetivo.`,
+              },
+            ],
           },
         ],
-        tools: [{ type: "web_search" }],
-        stream: true,
-        reasoning: { effort: "medium", summary: "auto" },
-        include: ["reasoning.encrypted_content"],
-        store: false,
-      }),
+        tools: [{ google_search: {} }],
+      },
     });
-    if (!res.ok) throw new Error(await gatewayError(res));
-    const texto = await lerRespostaEmFluxo(res);
+    if (!result.ok) throw new Error(result.erro);
+    let texto = geminiResponseText(result.json);
     if (!texto) throw new Error("A pesquisa não encontrou informações suficientes.");
+    const fontes = geminiGroundingSources(result.json).filter((url) => !texto.includes(url));
+    if (fontes.length) texto += `\n\nFontes consultadas:\n${fontes.join("\n")}`;
     return { texto };
   });
 
@@ -286,7 +274,8 @@ function validarVideo(data: unknown): VideoInput {
   const formato = d.formato === "16:9" ? "16:9" : "9:16";
   const imagem =
     typeof d.imagem === "string" && d.imagem.startsWith("data:image/") ? d.imagem : undefined;
-  if (imagem && imagem.length > 9_000_000) throw new Error("A foto está muito grande. Use uma menor.");
+  if (imagem && imagem.length > 9_000_000)
+    throw new Error("A foto está muito grande. Use uma menor.");
   return { pedido: d.pedido.slice(0, 3000), duracao, formato, imagem };
 }
 
@@ -294,43 +283,12 @@ function validarVideo(data: unknown): VideoInput {
 export const criarVideo = createServerFn({ method: "POST" })
   .middleware([requireAuthenticatedUser])
   .inputValidator(validarVideo)
-  .handler(async ({ data, context }) => {
-    const paused = await pausedAiMessage();
-    if (paused) throw new Error(paused);
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("A inteligência artificial não está configurada.");
-    const reservation = await reserveAiCredits(
-      context.userId,
-      videoCreditCost(data.duracao, "720p"),
-    );
-    if (!reservation.ok) throw new Error(reservation.erro ?? "Acesso não liberado.");
-
-    const partes: unknown[] = [{ type: "text", text: data.pedido }];
-    if (data.imagem) {
-      const [cabecalho, base64] = data.imagem.split(",");
-      partes.push({
-        type: "image",
-        data: base64,
-        mime_type: cabecalho?.slice(5).split(";")[0] ?? "image/png",
-      });
-    }
-
-    const res = await fetch(`${GATEWAY}/videos`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-omni-1.1-flash",
-        input: partes,
-        response_format: data.imagem
-          ? { type: "video", resolution: "720p", duration: data.duracao }
-          : { type: "video", resolution: "720p", duration: data.duracao, aspect_ratio: data.formato },
-      }),
-    });
-
-    if (!res.ok) throw new Error(await gatewayError(res));
-    const json = (await res.json()) as { id?: string };
-    if (!json.id) throw new Error("Não foi possível iniciar a criação do vídeo.");
-    return { id: json.id };
+  .handler(async ({ data, context }): Promise<{ id: string }> => {
+    // Sem o gateway do Lovable não há provedor de vídeo com fala ligado:
+    // avisa antes de reservar créditos para não cobrar por nada.
+    void data;
+    void context;
+    throw new Error(VIDEO_SPEECH_UNAVAILABLE_MESSAGE);
   });
 
 /** Consulta o pedido de vídeo; quando pronto, devolve o vídeo. */
@@ -341,37 +299,9 @@ export const consultarVideo = createServerFn({ method: "POST" })
     if (!d || typeof d.id !== "string" || !d.id) throw new Error("Pedido de vídeo inválido.");
     return { id: d.id };
   })
-  .handler(async ({ data }) => {
-    const paused = await pausedAiMessage();
-    if (paused) throw new Error(paused);
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("A inteligência artificial não está configurada.");
-
-    const res = await fetch(`${GATEWAY}/videos/${data.id}`, {
-      headers: { Authorization: `Bearer ${key}` },
-    });
-    if (!res.ok) throw new Error(await gatewayError(res));
-    const job = (await res.json()) as {
-      status?: string;
-      progress?: number;
-      error?: { message?: string };
-    };
-
-    if (job.status === "failed") {
-      throw new Error(job.error?.message ?? "A criação do vídeo falhou. Tente outra descrição.");
-    }
-    if (job.status !== "completed") {
-      return { pronto: false as const, progresso: job.progress ?? 0, video: null };
-    }
-
-    const arquivo = await fetch(`${GATEWAY}/videos/${data.id}/content`, {
-      headers: { Authorization: `Bearer ${key}` },
-    });
-    if (!arquivo.ok) throw new Error(await gatewayError(arquivo));
-    const bytes = new Uint8Array(await arquivo.arrayBuffer());
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 8192) {
-      bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    }
-    return { pronto: true as const, progresso: 100, video: `data:video/mp4;base64,${btoa(bin)}` };
-  });
+  .handler(
+    async ({ data }): Promise<{ pronto: boolean; progresso: number; video: string | null }> => {
+      void data;
+      throw new Error(VIDEO_SPEECH_UNAVAILABLE_MESSAGE);
+    },
+  );
