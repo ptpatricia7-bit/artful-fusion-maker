@@ -80,18 +80,18 @@ function Indicacao() {
             <h2 className="font-display text-2xl font-bold">Como funciona</h2>
             <ol className="mt-5 space-y-4 text-[14.5px] leading-relaxed text-muted-foreground">
               <li>
-                <strong className="text-foreground">1. Compartilhe o link do T@arte</strong> com sua
+                <strong className="text-foreground">Compartilhe o link do T@arte</strong> com sua
                 amiga:{" "}
                 <span className="break-all text-foreground">artful-fusion-maker.lovable.app</span>.
                 Ainda não existe link exclusivo de indicação — o registro é feito à mão, para você
                 ter controle.
               </li>
               <li>
-                <strong className="text-foreground">2. Ela assina</strong> o plano mensal ou
+                <strong className="text-foreground">Ela assina</strong> o plano mensal ou
                 trimestral, usando no cadastro o mesmo e-mail da compra.
               </li>
               <li>
-                <strong className="text-foreground">3. Avisem no WhatsApp oficial</strong> (
+                <strong className="text-foreground">Avisem no WhatsApp oficial</strong> (
                 <a
                   href={whatsappUrl}
                   target="_blank"
@@ -104,7 +104,7 @@ function Indicacao() {
                 registrada no seu nome.
               </li>
               <li>
-                <strong className="text-foreground">4. Você recebe por Pix</strong>, via Mercado
+                <strong className="text-foreground">Você recebe por Pix</strong>, via Mercado
                 Pago, na chave Pix que você informar. Guarde o comprovante de cada pagamento.
               </li>
             </ol>
