@@ -18,6 +18,10 @@ describe("Ajudante do T@arte", () => {
     expect(prompt).toContain("Nunca prometa ganho");
     expect(prompt).toContain("Nunca peça senha");
     expect(prompt).toContain("temporariamente indisponível");
+    expect(prompt).toContain("50% no primeiro mês");
+    expect(prompt).toContain("30% nos meses");
+    expect(prompt).toContain("R$ 18,50");
+    expect(prompt).toContain("Não existe link exclusivo");
     if (!SUPPORT_WHATSAPP) expect(prompt).toContain("canal onde você comprou");
   });
 
