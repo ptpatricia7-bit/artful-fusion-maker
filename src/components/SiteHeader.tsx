@@ -11,6 +11,7 @@ const links = [
   { to: "/painel", label: "Painel" },
   { to: "/estudio", label: "Estúdio" },
   { to: "/planos", label: "Planos" },
+  { to: "/indicacao", label: "Indicação" },
   { to: "/faq", label: "FAQ" },
 ] as const;
 

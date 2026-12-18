@@ -98,6 +98,14 @@ function Planos() {
           automaticamente até você cancelar e tem garantia de 7 dias. Use o
           mesmo e-mail da compra para liberar o acesso.
         </p>
+        <p className="mx-auto mt-4 max-w-3xl text-center text-[13.5px] leading-relaxed text-muted-foreground">
+          Quer indicar o T@arte para uma amiga? Você ganha 50% no primeiro mês
+          dela e 30% nos meses seguintes, enquanto ela continuar assinante.{" "}
+          <Link to="/indicacao" className="font-semibold text-primary underline">
+            Veja como funciona a indicação
+          </Link>
+          .
+        </p>
       </section>
       <SiteFooter />
     </div>

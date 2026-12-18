@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as IndicacaoRouteImport } from './routes/indicacao'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -56,6 +57,11 @@ const EntrarRoute = EntrarRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndicacaoRoute = IndicacaoRouteImport.update({
+  id: '/indicacao',
+  path: '/indicacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketplaceRoute = MarketplaceRouteImport.update({
@@ -189,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
   '/faq': typeof FaqRoute
+  '/indicacao': typeof IndicacaoRoute
   '/marketplace': typeof MarketplaceRoute
   '/planos': typeof PlanosRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
   '/faq': typeof FaqRoute
+  '/indicacao': typeof IndicacaoRoute
   '/marketplace': typeof MarketplaceRoute
   '/planos': typeof PlanosRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -251,6 +259,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/entrar': typeof EntrarRoute
   '/faq': typeof FaqRoute
+  '/indicacao': typeof IndicacaoRoute
   '/marketplace': typeof MarketplaceRoute
   '/planos': typeof PlanosRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -283,6 +292,7 @@ export interface FileRouteTypes {
     | '/'
     | '/entrar'
     | '/faq'
+    | '/indicacao'
     | '/marketplace'
     | '/planos'
     | '/reset-password'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/'
     | '/entrar'
     | '/faq'
+    | '/indicacao'
     | '/marketplace'
     | '/planos'
     | '/reset-password'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/entrar'
     | '/faq'
+    | '/indicacao'
     | '/marketplace'
     | '/planos'
     | '/reset-password'
@@ -376,6 +388,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   EntrarRoute: typeof EntrarRoute
   FaqRoute: typeof FaqRoute
+  IndicacaoRoute: typeof IndicacaoRoute
   MarketplaceRoute: typeof MarketplaceRoute
   PlanosRoute: typeof PlanosRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -413,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/indicacao': {
+      id: '/indicacao'
+      path: '/indicacao'
+      fullPath: '/indicacao'
+      preLoaderRoute: typeof IndicacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marketplace': {
@@ -643,6 +663,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   EntrarRoute: EntrarRoute,
   FaqRoute: FaqRoute,
+  IndicacaoRoute: IndicacaoRoute,
   MarketplaceRoute: MarketplaceRoute,
   PlanosRoute: PlanosRoute,
   ResetPasswordRoute: ResetPasswordRoute,

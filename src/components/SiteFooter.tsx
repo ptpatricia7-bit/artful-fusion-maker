@@ -13,6 +13,7 @@ export function SiteFooter() {
         </p>
         <div className="flex gap-5 text-[13px] text-muted-foreground">
           <Link to="/planos">Planos</Link>
+          <Link to="/indicacao">Indicação</Link>
           <Link to="/faq">FAQ</Link>
           <Link to="/entrar">Entrar</Link>
         </div>
