@@ -42,6 +42,12 @@ function Indicacao() {
             <strong className="text-foreground">30% nos meses seguintes</strong>, enquanto ela
             continuar assinante.
           </p>
+          <p className="glass mx-auto mt-6 max-w-xl rounded-3xl border-primary/40 p-5 text-[15px] leading-relaxed">
+            <strong>Você não precisa assinar para indicar.</strong> Pode participar de leve, no seu
+            ritmo e sem meta: é só compartilhar o link e avisar no WhatsApp oficial o seu nome e o
+            e-mail da compra de quem assinar. Se quiser assinar para usar o T@arte também, aí é sua
+            escolha.
+          </p>
         </div>
       </section>
 
