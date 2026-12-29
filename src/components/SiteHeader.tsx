@@ -10,6 +10,7 @@ const links = [
   { to: "/", label: "Início" },
   { to: "/painel", label: "Painel" },
   { to: "/estudio", label: "Estúdio" },
+  { to: "/comunidade", label: "Comunidade" },
   { to: "/planos", label: "Planos" },
   { to: "/indicacao", label: "Indicação" },
   { to: "/faq", label: "FAQ" },
