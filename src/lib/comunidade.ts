@@ -1,0 +1,60 @@
+// Comunidade Auriluna — entrada gratuita, ferramenta paga dentro.
+// Sem promessa de ganho; a IA continua só para assinantes com créditos.
+
+export type CommunityPost = {
+  id: string;
+  author_name: string;
+  title: string;
+  body: string;
+  created_at: string;
+};
+
+export type CommunityComment = {
+  id: string;
+  post_id: string;
+  user_id: string;
+  author_name: string;
+  body: string;
+  created_at: string;
+};
+
+export const MAX_COMMENT_LENGTH = 1000;
+
+export function validateComment(body: string): string {
+  const text = body.trim();
+  if (!text) throw new Error("Escreva um comentário antes de enviar.");
+  if (text.length > MAX_COMMENT_LENGTH)
+    throw new Error(`Comentário muito longo (máximo ${MAX_COMMENT_LENGTH} caracteres).`);
+  return text;
+}
+
+export function displayNameFor(user: {
+  email?: string | null;
+  user_metadata?: Record<string, unknown>;
+}): string {
+  const name = user.user_metadata?.["display_name"];
+  if (typeof name === "string" && name.trim()) return name.trim().slice(0, 80);
+  return (user.email?.split("@")[0] ?? "Membro").slice(0, 80);
+}
+
+// Dicas de boas-vindas mostradas para quem ainda não entrou (prévia pública).
+// O mural completo, com comentários, é para membros cadastradas (grátis).
+export const COMMUNITY_PREVIEW_TIPS = [
+  {
+    title: "Poste mesmo sem aparecer",
+    body: "Mostre o produto na mão, fale o benefício principal em uma frase e termine com uma pergunta para o povo comentar.",
+  },
+  {
+    title: "Arrume seu perfil em 10 minutos",
+    body: "Foto clara, nome fácil de lembrar e bio que diz o que você faz e para quem. Perfil arrumado passa confiança.",
+  },
+  {
+    title: "Uma ideia de vídeo por dia",
+    body: "Constância vale mais que perfeição: um vídeo curtinho por dia ensina o algoritmo — e você mesma.",
+  },
+] as const;
+
+export const AURILUNA_PLANS = [
+  { name: "Mensal", price: "R$ 37", checkoutTotal: "R$ 37,99 no checkout" },
+  { name: "Trimestral", price: "R$ 97", checkoutTotal: "R$ 97,99 no checkout" },
+] as const;
