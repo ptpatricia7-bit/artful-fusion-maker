@@ -209,6 +209,21 @@ function Comunidade() {
             </div>
           )}
 
+          <div className="glass rounded-3xl border-amber-400/40 p-7 text-center">
+            <h2 className="font-display text-2xl font-bold">
+              Materiais <span className={gold}>prontos</span> para postar 🎬
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-[14.5px] leading-relaxed text-muted-foreground">
+              Vídeos prontos dos produtos e ganchos escritos para você pegar e postar no TikTok, sem
+              começar do zero. É gratuito para as membros da comunidade.
+            </p>
+            <div className="mt-6">
+              <Link to="/comunidade/materiais" className={goldButton}>
+                Pegar materiais prontos
+              </Link>
+            </div>
+          </div>
+
           <div className="glass glow rounded-3xl border-purple-500/40 p-7">
             <h2 className="font-display text-2xl font-bold">
               A ferramenta <span className={gold}>Auriluna</span>, aqui dentro
