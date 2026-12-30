@@ -38,6 +38,7 @@ import { Route as AuthenticatedVenderRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedVideoRouteImport } from './routes/_authenticated/video'
 import { Route as ApiAudioRouteImport } from './routes/api/audio'
 import { Route as ApiIndicaVizinhoRouteImport } from './routes/api/indica-vizinho'
+import { Route as ComunidadeMateriaisRouteImport } from './routes/comunidade_.materiais'
 import { Route as ApiPublicCaktoWebhookRouteImport } from './routes/api/public/cakto-webhook'
 import { Route as ApiPublicQuizIdRouteImport } from './routes/api/public/quiz/$id'
 
@@ -186,6 +187,11 @@ const ApiIndicaVizinhoRoute = ApiIndicaVizinhoRouteImport.update({
   path: '/api/indica-vizinho',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComunidadeMateriaisRoute = ComunidadeMateriaisRouteImport.update({
+  id: '/comunidade_/materiais',
+  path: '/comunidade/materiais',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCaktoWebhookRoute = ApiPublicCaktoWebhookRouteImport.update({
   id: '/api/public/cakto-webhook',
   path: '/api/public/cakto-webhook',
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/video': typeof AuthenticatedVideoRoute
   '/api/audio': typeof ApiAudioRoute
   '/api/indica-vizinho': typeof ApiIndicaVizinhoRoute
+  '/comunidade/materiais': typeof ComunidadeMateriaisRoute
   '/api/public/cakto-webhook': typeof ApiPublicCaktoWebhookRoute
   '/api/public/quiz/$id': typeof ApiPublicQuizIdRoute
 }
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/video': typeof AuthenticatedVideoRoute
   '/api/audio': typeof ApiAudioRoute
   '/api/indica-vizinho': typeof ApiIndicaVizinhoRoute
+  '/comunidade/materiais': typeof ComunidadeMateriaisRoute
   '/api/public/cakto-webhook': typeof ApiPublicCaktoWebhookRoute
   '/api/public/quiz/$id': typeof ApiPublicQuizIdRoute
 }
@@ -292,6 +300,7 @@ export interface FileRoutesById {
   '/_authenticated/video': typeof AuthenticatedVideoRoute
   '/api/audio': typeof ApiAudioRoute
   '/api/indica-vizinho': typeof ApiIndicaVizinhoRoute
+  '/comunidade_/materiais': typeof ComunidadeMateriaisRoute
   '/api/public/cakto-webhook': typeof ApiPublicCaktoWebhookRoute
   '/api/public/quiz/$id': typeof ApiPublicQuizIdRoute
 }
@@ -326,6 +335,7 @@ export interface FileRouteTypes {
     | '/video'
     | '/api/audio'
     | '/api/indica-vizinho'
+    | '/comunidade/materiais'
     | '/api/public/cakto-webhook'
     | '/api/public/quiz/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -358,6 +368,7 @@ export interface FileRouteTypes {
     | '/video'
     | '/api/audio'
     | '/api/indica-vizinho'
+    | '/comunidade/materiais'
     | '/api/public/cakto-webhook'
     | '/api/public/quiz/$id'
   id:
@@ -391,6 +402,7 @@ export interface FileRouteTypes {
     | '/_authenticated/video'
     | '/api/audio'
     | '/api/indica-vizinho'
+    | '/comunidade_/materiais'
     | '/api/public/cakto-webhook'
     | '/api/public/quiz/$id'
   fileRoutesById: FileRoutesById
@@ -407,6 +419,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiAudioRoute: typeof ApiAudioRoute
   ApiIndicaVizinhoRoute: typeof ApiIndicaVizinhoRoute
+  ComunidadeMateriaisRoute: typeof ComunidadeMateriaisRoute
   ApiPublicCaktoWebhookRoute: typeof ApiPublicCaktoWebhookRoute
   ApiPublicQuizIdRoute: typeof ApiPublicQuizIdRoute
 }
@@ -616,6 +629,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIndicaVizinhoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/comunidade_/materiais': {
+      id: '/comunidade_/materiais'
+      path: '/comunidade/materiais'
+      fullPath: '/comunidade/materiais'
+      preLoaderRoute: typeof ComunidadeMateriaisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cakto-webhook': {
       id: '/api/public/cakto-webhook'
       path: '/api/public/cakto-webhook'
@@ -690,6 +710,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiAudioRoute: ApiAudioRoute,
   ApiIndicaVizinhoRoute: ApiIndicaVizinhoRoute,
+  ComunidadeMateriaisRoute: ComunidadeMateriaisRoute,
   ApiPublicCaktoWebhookRoute: ApiPublicCaktoWebhookRoute,
   ApiPublicQuizIdRoute: ApiPublicQuizIdRoute,
 }

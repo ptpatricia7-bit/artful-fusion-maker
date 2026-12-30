@@ -314,6 +314,56 @@ export type Database = {
         }
         Relationships: []
       }
+      community_materials: {
+        Row: {
+          created_at: string
+          hook: string
+          id: string
+          product: string
+          title: string
+          video_path: string | null
+          video_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hook: string
+          id?: string
+          product?: string
+          title: string
+          video_path?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          hook?: string
+          id?: string
+          product?: string
+          title?: string
+          video_path?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
+      }
+      community_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       featured_affiliate_links: {
         Row: {
           created_at: string
