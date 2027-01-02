@@ -20,6 +20,21 @@ export type CommunityComment = {
 
 export const MAX_COMMENT_LENGTH = 1000;
 
+// Link do grupo de WhatsApp da comunidade: fica em community_settings
+// (leitura só para membros logadas, via RLS), nunca no código nem para
+// visitante deslogada, para o grupo não virar alvo de spam.
+export const WHATSAPP_GROUP_KEY = "whatsapp_group_url";
+
+export function isWhatsAppGroupUrl(value: string | null | undefined): boolean {
+  if (!value) return false;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && url.hostname === "chat.whatsapp.com";
+  } catch {
+    return false;
+  }
+}
+
 export function validateComment(body: string): string {
   const text = body.trim();
   if (!text) throw new Error("Escreva um comentário antes de enviar.");

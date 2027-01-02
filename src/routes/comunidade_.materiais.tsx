@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { CommunityWhatsAppCard } from "@/components/CommunityWhatsAppCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { supabase } from "@/integrations/supabase/client";
@@ -404,6 +405,8 @@ function MateriaisProntos() {
               </form>
             </div>
           )}
+
+          <CommunityWhatsAppCard />
 
           {!loading && user && inviteUrl && isHttpsUrl(inviteUrl) && (
             <div className="glass glow rounded-3xl border-purple-500/40 p-7 text-center">
