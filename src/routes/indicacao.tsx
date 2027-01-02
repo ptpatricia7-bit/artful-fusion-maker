@@ -6,13 +6,13 @@ import { SUPPORT_WHATSAPP } from "@/lib/ajudante";
 export const Route = createFileRoute("/indicacao")({
   head: () => ({
     meta: [
-      { title: "Indique o T@arte e ganhe comissão" },
+      { title: "Indique a Auriluna e ganhe comissão" },
       {
         name: "description",
         content:
-          "Indique o T@arte e ganhe 50% no primeiro mês da sua indicada e 30% nos meses seguintes, enquanto ela continuar assinante.",
+          "Indique a Auriluna e ganhe 50% no primeiro mês da sua indicada e 30% nos meses seguintes, enquanto ela continuar assinante.",
       },
-      { property: "og:title", content: "Indique o T@arte e ganhe comissão" },
+      { property: "og:title", content: "Indique a Auriluna e ganhe comissão" },
       {
         property: "og:description",
         content:
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/indicacao")({
 });
 
 const whatsappUrl = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
-  "Oi! Quero participar das indicações do T@arte. Meu nome é: ",
+  "Oi! Quero participar das indicações da Auriluna. Meu nome é: ",
 )}`;
 
 function Indicacao() {
@@ -35,7 +35,7 @@ function Indicacao() {
       <SiteHeader />
       <section className="aurora border-b border-border py-16">
         <div className="mx-auto max-w-3xl px-5 text-center">
-          <h1 className="font-display text-4xl font-bold">Indique o T@arte e ganhe comissão</h1>
+          <h1 className="font-display text-4xl font-bold">Indique a Auriluna e ganhe comissão</h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
             Você ganha <strong className="text-foreground">50% no primeiro mês</strong> de cada
             pessoa que assinar pela sua indicação e{" "}
@@ -45,7 +45,7 @@ function Indicacao() {
           <p className="glass mx-auto mt-6 max-w-xl rounded-3xl border-primary/40 p-5 text-[15px] leading-relaxed">
             <strong>Você não precisa assinar para indicar.</strong> É só compartilhar o link e
             avisar no WhatsApp oficial o seu nome e o e-mail da compra de quem assinar. Se quiser
-            assinar para usar o T@arte também, aí é sua escolha.
+            assinar para usar a Auriluna também, aí é sua escolha.
           </p>
         </div>
       </section>
@@ -85,7 +85,7 @@ function Indicacao() {
             <h2 className="font-display text-2xl font-bold">Como funciona</h2>
             <ol className="mt-5 space-y-4 text-[14.5px] leading-relaxed text-muted-foreground">
               <li>
-                <strong className="text-foreground">Compartilhe o link do T@arte</strong> com sua
+                <strong className="text-foreground">Compartilhe o link da Auriluna</strong> com sua
                 amiga:{" "}
                 <span className="break-all text-foreground">artful-fusion-maker.lovable.app</span>.
                 Ainda não existe link exclusivo de indicação — o registro é feito à mão, para você
@@ -148,7 +148,7 @@ function Indicacao() {
               Quero indicar — falar no WhatsApp
             </a>
             <p className="mt-4 text-[13px] text-muted-foreground">
-              Ainda não conhece o T@arte?{" "}
+              Ainda não conhece a Auriluna?{" "}
               <Link to="/planos" className="text-primary underline">
                 Veja os planos
               </Link>

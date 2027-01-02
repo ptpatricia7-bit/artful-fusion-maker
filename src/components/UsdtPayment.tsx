@@ -21,7 +21,7 @@ export function UsdtPayment({ plano, preco }: { plano: string; preco: string }) 
   const wallet = payment.data?.usdt_wallet?.trim();
   const network = payment.data?.usdt_network;
   const phone = payment.data?.whatsapp?.replace(/\D/g, "") ?? "";
-  const whatsapp = phone ? `https://wa.me/${phone.length <= 11 ? `55${phone}` : phone}?text=${encodeURIComponent(`Olá! Quero pagar o plano ${plano} do T@arte (${preco}) em USDT pela rede BEP20. Qual o valor em USDT? Vou enviar o comprovante e o e-mail da minha conta para liberar o acesso.`)}` : "";
+  const whatsapp = phone ? `https://wa.me/${phone.length <= 11 ? `55${phone}` : phone}?text=${encodeURIComponent(`Olá! Quero pagar o plano ${plano} da Auriluna (${preco}) em USDT pela rede BEP20. Qual o valor em USDT? Vou enviar o comprovante e o e-mail da minha conta para liberar o acesso.`)}` : "";
 
   async function copyWallet() {
     if (!wallet) return;
@@ -60,7 +60,7 @@ export function UsdtPayment({ plano, preco }: { plano: string; preco: string }) 
               {whatsapp ? (
                 <Button asChild className="h-auto w-full whitespace-normal py-3 text-center"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle /> Confirmar valor e enviar comprovante</a></Button>
               ) : <p className="text-sm text-muted-foreground">Confirme o valor em USDT com a administradora antes de pagar.</p>}
-              <p className="text-sm text-muted-foreground">Informe o mesmo e-mail da sua conta no T@arte ao enviar o comprovante. A transferência não libera o acesso automaticamente.</p>
+              <p className="text-sm text-muted-foreground">Informe o mesmo e-mail da sua conta na Auriluna ao enviar o comprovante. A transferência não libera o acesso automaticamente.</p>
             </div>
           )}
         </DialogContent>

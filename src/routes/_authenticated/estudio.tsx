@@ -12,9 +12,9 @@ import { ShareCreation } from "@/components/ShareCreation";
 export const Route = createFileRoute("/_authenticated/estudio")({
   head: () => ({
     meta: [
-      { title: "Estúdio de roteiros e vídeos com IA — T@arte" },
+      { title: "Estúdio de roteiros e vídeos com IA — Auriluna" },
       { name: "description", content: "Crie roteiros de vídeo e live e gere vídeos curtos com IA para qualquer produto ou serviço." },
-      { property: "og:title", content: "Estúdio — T@arte" },
+      { property: "og:title", content: "Estúdio — Auriluna" },
       { property: "og:description", content: "Roteiros e vídeos curtos com IA para vendas nas redes sociais." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

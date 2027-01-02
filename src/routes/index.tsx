@@ -12,13 +12,13 @@ const painelImageUrl = `https://artful-fusion-maker.lovable.app${painelAsset.url
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "T@arte — Veja o que está em alta no T@arte" },
+      { title: "Auriluna 🌙 — produtos em alta + IA para conteúdo" },
       {
         name: "description",
         content:
           "Pesquise produtos em alta e crie roteiros, imagens e vídeos com IA para postar com mais direção.",
       },
-      { property: "og:title", content: "T@arte — o que está vendendo agora no T@arte" },
+      { property: "og:title", content: "Auriluna 🌙 — produtos em alta + IA para conteúdo" },
       {
         property: "og:description",
         content:
@@ -143,7 +143,7 @@ function Home() {
           <div className="glass relative overflow-hidden rounded-3xl p-2">
             <img
               src={painelImageUrl}
-              alt="Tela ilustrativa do T@arte"
+              alt="Tela ilustrativa da Auriluna"
               width={1280}
               height={960}
               className="w-full rounded-2xl"
@@ -191,7 +191,7 @@ function Home() {
       {/* Pra quem é */}
       <section className="border-b border-border py-20">
         <div className="mx-auto max-w-6xl px-5">
-          <h2 className="font-display text-3xl font-bold">Pra quem é o T@arte</h2>
+          <h2 className="font-display text-3xl font-bold">Pra quem é a Auriluna</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {praQuem.map((p) => (
               <div key={p.t} className="glass rounded-2xl p-6">

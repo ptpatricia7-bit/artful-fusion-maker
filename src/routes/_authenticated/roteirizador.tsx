@@ -9,13 +9,13 @@ import { gerarTexto } from "@/lib/ai.functions";
 export const Route = createFileRoute("/_authenticated/roteirizador")({
   head: () => ({
     meta: [
-      { title: "Roteirizador de vídeo com IA — T@arte" },
+      { title: "Roteirizador de vídeo com IA — Auriluna" },
       {
         name: "description",
         content:
           "Gere roteiros de vídeo e de live para TikTok Shop com inteligência artificial: gancho, corpo, CTA e legenda prontos pra gravar.",
       },
-      { property: "og:title", content: "Roteirizador de vídeo com IA — T@arte" },
+      { property: "og:title", content: "Roteirizador de vídeo com IA — Auriluna" },
       {
         property: "og:description",
         content: "Escolha o produto, o formato e receba o roteiro pronto pra gravar.",

@@ -24,7 +24,7 @@ export const liberarAcessoManual = createServerFn({ method: "POST" })
       user = list.users.find((u) => u.email?.toLowerCase() === data.email);
       if (list.users.length < 1000) break;
     }
-    if (!user) return { ok: false, msg: "Nenhuma conta com esse e-mail. Peça para a pessoa criar a conta no T@arte com esse e-mail." };
+    if (!user) return { ok: false, msg: "Nenhuma conta com esse e-mail. Peça para a pessoa criar a conta na Auriluna com esse e-mail." };
 
     const { data: existing } = await supabaseAdmin.from("user_subscriptions").select("id")
       .eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();

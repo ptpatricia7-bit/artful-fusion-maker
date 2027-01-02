@@ -1,5 +1,5 @@
 // Integração Indica Vizinho: verifica grants de compra no banco do marketplace
-// e ativa a assinatura permanente do plano "Indica Vizinho" no T@arte.
+// e ativa a assinatura permanente do plano "Indica Vizinho" na Auriluna.
 // Server-only. A verificação usa uma RPC protegida por segredo compartilhado
 // (IV_SHARED_SECRET) — a tabela de grants não é exposta publicamente.
 import { createClient } from "@supabase/supabase-js";

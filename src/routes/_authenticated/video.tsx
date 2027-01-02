@@ -18,13 +18,13 @@ import { VideoNarration } from "@/components/VideoNarration";
 export const Route = createFileRoute("/_authenticated/video")({
   head: () => ({
     meta: [
-      { title: "Gerador de vídeo com IA — T@arte" },
+      { title: "Gerador de vídeo com IA — Auriluna" },
       {
         name: "description",
         content:
-          "Crie vídeos animados com fala em português, foto de referência e roteiro separado no T@arte.",
+          "Crie vídeos animados com fala em português, foto de referência e roteiro separado na Auriluna.",
       },
-      { property: "og:title", content: "Gerador de vídeo com IA — T@arte" },
+      { property: "og:title", content: "Gerador de vídeo com IA — Auriluna" },
       {
         property: "og:description",
         content: "Gere movimento e fala juntos e compartilhe seus vídeos pelo WhatsApp.",

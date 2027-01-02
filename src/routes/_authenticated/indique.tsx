@@ -7,16 +7,16 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/indique")({
   head: () => ({
     meta: [
-      { title: "Afiliados: saldo e link exclusivo — T@arte" },
+      { title: "Afiliados: saldo e link exclusivo — Auriluna" },
       {
         name: "description",
         content:
-          "Seu link exclusivo de afiliado do T@arte, saldo de comissões em dinheiro e chave Pix para resgate.",
+          "Seu link exclusivo de afiliado da Auriluna, saldo de comissões em dinheiro e chave Pix para resgate.",
       },
-      { property: "og:title", content: "Afiliados T@arte — comissão em dinheiro" },
+      { property: "og:title", content: "Afiliados Auriluna — comissão em dinheiro" },
       {
         property: "og:description",
-        content: "Indique o T@arte e ganhe comissão em dinheiro em 2 níveis, só sobre vendas reais.",
+        content: "Indique a Auriluna e ganhe comissão em dinheiro em 2 níveis, só sobre vendas reais.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -90,9 +90,9 @@ function Afiliados() {
       <SiteHeader />
       <AppNav />
       <div className="mx-auto max-w-4xl px-5 py-10">
-        <h1 className="font-display text-3xl font-bold">Afiliados T@arte</h1>
+        <h1 className="font-display text-3xl font-bold">Afiliados Auriluna</h1>
         <p className="mt-2 max-w-2xl text-[13.5px] text-muted-foreground">
-          Indique o T@arte com seu link exclusivo e ganhe comissão em dinheiro, em 2 níveis, somente
+          Indique a Auriluna com seu link exclusivo e ganhe comissão em dinheiro, em 2 níveis, somente
           sobre vendas reais.
         </p>
 
@@ -130,7 +130,7 @@ function Afiliados() {
             </button>
             {link && (
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(`Conheça o T@arte: ${link}`)}`}
+                href={`https://wa.me/?text=${encodeURIComponent(`Conheça a Auriluna: ${link}`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="rounded-full border border-border px-5 py-3 text-sm font-semibold"

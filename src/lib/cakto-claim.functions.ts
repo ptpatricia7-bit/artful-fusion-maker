@@ -17,7 +17,7 @@ const PRICE_BY_PRODUCT_ID: Record<string, number> = {
 };
 
 /**
- * Applies Cakto events received before the buyer created her T@arte account.
+ * Applies Cakto events received before the buyer created her Auriluna account.
  * The authenticated user's verified e-mail is the only lookup key; the
  * browser cannot claim a purchase made with somebody else's e-mail.
  * Event classification, deduplication and period rules are shared with the

@@ -8,9 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/marketplace")({
   head: () => ({
     meta: [
-      { title: "Marketplace — T@arte" },
-      { name: "description", content: "Produtos digitais e físicos de criadores e comércios parceiros do T@arte." },
-      { property: "og:title", content: "Marketplace — T@arte" },
+      { title: "Marketplace — Auriluna" },
+      { name: "description", content: "Produtos digitais e físicos de criadores e comércios parceiros da Auriluna." },
+      { property: "og:title", content: "Marketplace — Auriluna" },
       { property: "og:description", content: "Vitrine de produtos de criadores e comércios parceiros." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -44,7 +44,7 @@ function Marketplace() {
       <main className="mx-auto max-w-6xl px-5 py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-bold md:text-4xl">Marketplace <span className="text-gradient">T@arte</span></h1>
+            <h1 className="font-display text-3xl font-bold md:text-4xl">Marketplace <span className="text-gradient">Auriluna</span></h1>
             <p className="mt-2 text-muted-foreground">Produtos de criadores e comércios parceiros.</p>
           </div>
           <Link to="/vender" className="rounded-full bg-gradient-neon px-5 py-2.5 text-sm font-semibold text-primary-foreground">Quero vender</Link>

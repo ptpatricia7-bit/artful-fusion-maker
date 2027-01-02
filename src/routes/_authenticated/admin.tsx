@@ -13,10 +13,10 @@ import { AffiliateLinks } from "@/components/AffiliateLinks";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Painel do administrador — T@arte" },
-      { name: "description", content: "Gerencie pagamentos, acessos, planos e comissões do T@arte." },
-      { property: "og:title", content: "Painel do administrador — T@arte" },
-      { property: "og:description", content: "Gerencie pagamentos, acessos, planos e comissões do T@arte." },
+      { title: "Painel do administrador — Auriluna" },
+      { name: "description", content: "Gerencie pagamentos, acessos, planos e comissões da Auriluna." },
+      { property: "og:title", content: "Painel do administrador — Auriluna" },
+      { property: "og:description", content: "Gerencie pagamentos, acessos, planos e comissões da Auriluna." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -220,7 +220,7 @@ function Admin() {
             <section className="rounded-2xl border border-border bg-card p-6">
               <h2 className="font-display text-xl font-semibold">Liberar acesso de um comprador</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Confira o pagamento e informe o mesmo e-mail que o comprador usou para criar a conta no T@arte.
+                Confira o pagamento e informe o mesmo e-mail que o comprador usou para criar a conta na Auriluna.
               </p>
               <div className="mt-4 grid items-end gap-4 sm:grid-cols-2">
                 <label className="text-sm">E-mail da compra

@@ -15,13 +15,13 @@ export const Route = createFileRoute("/entrar")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar no T@arte" },
+      { title: "Entrar na Auriluna" },
       {
         name: "description",
-        content: "Acesse o T@arte para pesquisar produtos e criar conteúdo com IA.",
+        content: "Acesse a Auriluna para pesquisar produtos e criar conteúdo com IA.",
       },
-      { property: "og:title", content: "Entrar no T@arte" },
-      { property: "og:description", content: "Acesse o painel e o Estúdio do T@arte." },
+      { property: "og:title", content: "Entrar na Auriluna" },
+      { property: "og:description", content: "Acesse o painel e o Estúdio da Auriluna." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -171,7 +171,7 @@ function Entrar() {
               ? "Cadastre seus dados para acessar todas as ferramentas."
               : mode === "recuperar"
                 ? "Digite seu e-mail para receber o link de recuperação."
-                : "Use seu e-mail e senha para acessar o T@arte."}
+                : "Use seu e-mail e senha para acessar a Auriluna."}
           </p>
           {search.iv === "1" && (
             <p className="rounded-md border border-primary/40 bg-primary/5 px-4 py-3 text-[13px] text-primary">

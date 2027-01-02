@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "T@arte" },
+      { title: "Auriluna" },
       { name: "description", content: "Criação de vídeos, imagens e estratégias para redes sociais com inteligência artificial." },
-      { name: "author", content: "T@arte" },
-      { property: "og:title", content: "T@arte" },
+      { name: "author", content: "Auriluna" },
+      { property: "og:title", content: "Auriluna" },
       { property: "og:description", content: "Crie conteúdo para vender e crescer nas redes sociais." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

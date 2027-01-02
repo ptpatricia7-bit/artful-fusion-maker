@@ -6,9 +6,9 @@ import { PainelStatus } from "@/components/PainelStatus";
 export const Route = createFileRoute("/_authenticated/painel")({
   head: () => ({
     meta: [
-      { title: "Painel e minhas afiliações — T@arte" },
-      { name: "description", content: "Veja os produtos selecionados e seus links de compra no painel T@arte." },
-      { property: "og:title", content: "Painel e minhas afiliações — T@arte" },
+      { title: "Painel e minhas afiliações — Auriluna" },
+      { name: "description", content: "Veja os produtos selecionados e seus links de compra no painel Auriluna." },
+      { property: "og:title", content: "Painel e minhas afiliações — Auriluna" },
       { property: "og:description", content: "Encontre produtos selecionados e acesse seus links de compra." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
