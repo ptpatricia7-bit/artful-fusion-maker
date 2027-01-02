@@ -8,7 +8,7 @@ type Props = { title?: string } & (
   | { text?: never; url: string; filename: string; mime: string }
 );
 
-export function ShareCreation({ title = "Criação T@arte", text, url, filename, mime }: Props) {
+export function ShareCreation({ title = "Criação Auriluna", text, url, filename, mime }: Props) {
   const [prepared, setPrepared] = useState<{ url: string; file: File } | null>(null);
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);

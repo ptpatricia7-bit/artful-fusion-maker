@@ -5,7 +5,7 @@ import { perguntarAjudante } from "@/lib/ajudante.functions";
 import type { AjudanteMessage } from "@/lib/ajudante";
 
 const BOAS_VINDAS =
-  "Oi! Sou a ajudante do T@arte. Posso explicar os planos, os créditos e como usar as ferramentas. Qual é a sua dúvida?";
+  "Oi! Sou a ajudante da Auriluna. Posso explicar os planos, os créditos e como usar as ferramentas. Qual é a sua dúvida?";
 
 export function AjudanteChat() {
   const [open, setOpen] = useState(false);
@@ -67,11 +67,11 @@ export function AjudanteChat() {
 
       {open && (
         <section
-          aria-label="Ajudante do T@arte"
+          aria-label="Ajudante da Auriluna"
           className="fixed bottom-20 right-5 z-50 flex h-[min(520px,70vh)] w-[min(360px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
         >
           <header className="border-b border-border px-4 py-3">
-            <p className="font-display font-semibold">Ajudante do T@arte</p>
+            <p className="font-display font-semibold">Ajudante da Auriluna</p>
             <p className="text-xs text-muted-foreground">
               Respostas automáticas. Nunca envie senha ou código aqui.
             </p>

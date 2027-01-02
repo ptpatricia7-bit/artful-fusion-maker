@@ -88,7 +88,7 @@ export function ConversationGenerator() {
     if (!prepared) return;
     try {
       if (navigator.canShare?.({ files: [prepared.file] })) {
-        await navigator.share({ files: [prepared.file], title: "T@arte — conversa ilustrativa", text: "Simulação de conversa — exemplo ilustrativo." });
+        await navigator.share({ files: [prepared.file], title: "Auriluna — conversa ilustrativa", text: "Simulação de conversa — exemplo ilustrativo." });
         setPrepared(null); setNotice("");
       } else {
         const url = URL.createObjectURL(prepared.file);
@@ -137,7 +137,7 @@ export function ConversationGenerator() {
             <div className="mb-1 flex items-center gap-2">{(message.photo || (message.outgoing ? ownPhoto : !group ? photo : "")) && <img src={message.photo || (message.outgoing ? ownPhoto : photo)} alt="Foto do remetente" className="h-6 w-6 shrink-0 rounded-full object-cover" />}<p className="min-w-0 break-words text-xs font-bold">{message.name || (message.outgoing ? ownName : group ? "Participante exemplo" : name)}</p></div><p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed">{message.text || "…"}</p><div className="mt-1 flex justify-end gap-1 text-[10px] opacity-70">{message.time || "10:30"}{message.outgoing && <CheckCheck className="h-3 w-3" />}</div>
           </div>)}</div>
           <div className="conversation-input mx-3 mb-3 flex items-center gap-3 rounded-full px-3 py-3 text-xs"><Smile className="h-4 w-4" /><span className="flex-1">Mensagem</span><Paperclip className="h-4 w-4" /><Mic className="h-4 w-4" /></div>
-          <div className="conversation-watermark py-2 text-center text-[10px] font-semibold">T@arte · Exemplo ilustrativo</div>
+          <div className="conversation-watermark py-2 text-center text-[10px] font-semibold">Auriluna · Exemplo ilustrativo</div>
         </div><Button className="mt-3 w-full" variant="outline" disabled={downloading || !batch.length} onClick={() => download(index)}><Download />{downloading ? "Preparando…" : `Baixar print ${index + 1}`}</Button><Button className="mt-2 w-full" disabled={downloading || !batch.length} onClick={() => download(index, true)}><Share2 />Compartilhar print {index + 1}</Button>{prepared?.index === index && <Button className="mt-2 w-full" variant="secondary" onClick={sharePrepared}><Share2 />Enviar imagem preparada</Button>}
       </div>)}</div></section>
     </div>

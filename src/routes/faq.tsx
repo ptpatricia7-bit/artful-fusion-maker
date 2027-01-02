@@ -6,16 +6,16 @@ import { faq } from "@/lib/tarte-data";
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Perguntas frequentes — T@arte" },
+      { title: "Perguntas frequentes — Auriluna" },
       {
         name: "description",
         content:
-          "Tire dúvidas sobre os roteiros com IA, o painel e a compra de produtos indicados no T@arte.",
+          "Tire dúvidas sobre os roteiros com IA, o painel e a compra de produtos indicados na Auriluna.",
       },
-      { property: "og:title", content: "Perguntas frequentes — T@arte" },
+      { property: "og:title", content: "Perguntas frequentes — Auriluna" },
       {
         property: "og:description",
-        content: "Tudo sobre a pesquisa de produtos e as ferramentas com IA do T@arte.",
+        content: "Tudo sobre a pesquisa de produtos e as ferramentas com IA da Auriluna.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

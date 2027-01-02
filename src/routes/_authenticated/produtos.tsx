@@ -10,9 +10,9 @@ import { pesquisarMercado } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/produtos")({
   head: () => ({ meta: [
-    { title: "Pesquisa de produtos e criadores — T@arte" },
+    { title: "Pesquisa de produtos e criadores — Auriluna" },
     { name: "description", content: "Pesquise produtos, serviços e criadores em destaque no TikTok, Instagram e YouTube." },
-    { property: "og:title", content: "Pesquisa multiplataforma — T@arte" },
+    { property: "og:title", content: "Pesquisa multiplataforma — Auriluna" },
     { property: "og:description", content: "Descubra produtos em alta, sinais de vendas e criadores que se destacam." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

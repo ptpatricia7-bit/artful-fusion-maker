@@ -9,13 +9,13 @@ import { produtos } from "@/lib/tarte-data";
 export const Route = createFileRoute("/_authenticated/gravar")({
   head: () => ({
     meta: [
-      { title: "Gravar e postar seu vídeo — T@arte" },
+      { title: "Gravar e postar seu vídeo — Auriluna" },
       {
         name: "description",
         content:
           "Grave seu vídeo mostrando o rosto com teleprompter, ou crie um avatar com inteligência artificial, e compartilhe direto no WhatsApp, TikTok e Instagram.",
       },
-      { property: "og:title", content: "Grave e poste seu vídeo — T@arte" },
+      { property: "og:title", content: "Grave e poste seu vídeo — Auriluna" },
       {
         property: "og:description",
         content: "Câmera com teleprompter, avatares com IA e compartilhamento em um toque.",
@@ -113,7 +113,7 @@ function Compartilhar({
         canShare?: (dados: { files?: File[] }) => boolean;
       };
       if (nav.share && nav.canShare?.({ files: [arquivo] })) {
-        await nav.share({ files: [arquivo], text: legenda, title: "Meu vídeo T@arte" });
+        await nav.share({ files: [arquivo], text: legenda, title: "Meu vídeo Auriluna" });
         return;
       }
       setAviso("Seu aparelho não abre o compartilhamento direto. Baixe o vídeo e poste do celular.");

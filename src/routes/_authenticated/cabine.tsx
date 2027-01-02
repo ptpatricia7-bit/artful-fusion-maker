@@ -22,13 +22,13 @@ import { ShareCreation } from "@/components/ShareCreation";
 export const Route = createFileRoute("/_authenticated/cabine")({
   head: () => ({
     meta: [
-      { title: "Estúdio visual com IA — T@arte" },
+      { title: "Estúdio visual com IA — Auriluna" },
       {
         name: "description",
         content:
           "Crie fotos profissionais e 3D, troque roupas e personagens, produza fotos de produtos e restaure imagens com inteligência artificial.",
       },
-      { property: "og:title", content: "Estúdio visual com IA — T@arte" },
+      { property: "og:title", content: "Estúdio visual com IA — Auriluna" },
       {
         property: "og:description",
         content: "Seis ferramentas de imagem em um estúdio visual completo.",

@@ -7,16 +7,16 @@ import { UsdtPayment } from "@/components/UsdtPayment";
 export const Route = createFileRoute("/planos")({
   head: () => ({
     meta: [
-      { title: "Planos e preços — T@arte" },
+      { title: "Planos e preços — Auriluna" },
       {
         name: "description",
         content:
           "Mensal R$ 37 ou Trimestral R$ 97, com pesquisa de produtos, roteiros, imagens e vídeos com IA.",
       },
-      { property: "og:title", content: "Planos e preços — T@arte" },
+      { property: "og:title", content: "Planos e preços — Auriluna" },
       {
         property: "og:description",
-        content: "Acesso completo ao painel e aos roteiros com IA. Compare os três planos do T@arte.",
+        content: "Acesso completo ao painel e aos roteiros com IA. Compare os três planos da Auriluna.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -99,7 +99,7 @@ function Planos() {
           mesmo e-mail da compra para liberar o acesso.
         </p>
         <p className="mx-auto mt-4 max-w-3xl text-center text-[13.5px] leading-relaxed text-muted-foreground">
-          Quer indicar o T@arte para uma amiga? Você ganha 50% no primeiro mês
+          Quer indicar a Auriluna para uma amiga? Você ganha 50% no primeiro mês
           dela e 30% nos meses seguintes, enquanto ela continuar assinante.{" "}
           <Link to="/indicacao" className="font-semibold text-primary underline">
             Veja como funciona a indicação

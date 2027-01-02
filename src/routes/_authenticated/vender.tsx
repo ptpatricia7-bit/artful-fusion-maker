@@ -10,10 +10,10 @@ import { useAuth } from "@/lib/auth-context";
 export const Route = createFileRoute("/_authenticated/vender")({
   head: () => ({
     meta: [
-      { title: "Meus produtos — Marketplace T@arte" },
-      { name: "description", content: "Cadastre e publique seus produtos no Marketplace T@arte." },
-      { property: "og:title", content: "Meus produtos — Marketplace T@arte" },
-      { property: "og:description", content: "Painel do vendedor do Marketplace T@arte." },
+      { title: "Meus produtos — Marketplace Auriluna" },
+      { name: "description", content: "Cadastre e publique seus produtos no Marketplace Auriluna." },
+      { property: "og:title", content: "Meus produtos — Marketplace Auriluna" },
+      { property: "og:description", content: "Painel do vendedor do Marketplace Auriluna." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

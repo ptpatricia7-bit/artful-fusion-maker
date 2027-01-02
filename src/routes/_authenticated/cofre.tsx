@@ -9,13 +9,13 @@ import { gerarTexto } from "@/lib/ai.functions";
 export const Route = createFileRoute("/_authenticated/cofre")({
   head: () => ({
     meta: [
-      { title: "Cofre de Prompts — T@arte" },
+      { title: "Cofre de Prompts — Auriluna" },
       {
         name: "description",
         content:
           "Biblioteca de prompts prontos para criar conteúdo do TikTok Shop, com gerador de prompt novo por inteligência artificial.",
       },
-      { property: "og:title", content: "Cofre de Prompts — T@arte" },
+      { property: "og:title", content: "Cofre de Prompts — Auriluna" },
       {
         property: "og:description",
         content: "Prompts prontos para roteiros, ganchos, legendas e análises — e IA pra criar novos.",

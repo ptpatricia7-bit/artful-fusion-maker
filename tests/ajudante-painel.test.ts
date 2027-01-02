@@ -8,7 +8,7 @@ import {
 } from "../src/lib/ajudante";
 import { buildPainelStatus, usageMonth } from "../src/lib/painel-status";
 
-describe("Ajudante do T@arte", () => {
+describe("Ajudante da Auriluna", () => {
   it("prompt traz preços reais e regras de honestidade", () => {
     const prompt = ajudanteSystemPrompt();
     expect(prompt).toContain("R$ 37,99");

@@ -11,9 +11,9 @@ import { gerarImagemCriativo, gerarTexto } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/criadores")({
   head: () => ({ meta: [
-    { title: "Criativos para redes sociais — T@arte" },
+    { title: "Criativos para redes sociais — Auriluna" },
     { name: "description", content: "Crie conceitos, textos, legendas e imagens para TikTok, Instagram e YouTube com inteligência artificial." },
-    { property: "og:title", content: "Criativos para redes sociais — T@arte" },
+    { property: "og:title", content: "Criativos para redes sociais — Auriluna" },
     { property: "og:description", content: "Produza seu criativo completo com texto e imagem prontos para postar." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

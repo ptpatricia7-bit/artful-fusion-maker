@@ -38,11 +38,11 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-neon font-display text-sm font-bold text-primary-foreground">
-            T
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-purple-600 to-purple-950 text-sm shadow-[0_0_16px_rgba(168,85,247,0.45)]">
+            🌙
           </span>
           <span className="font-display text-lg font-semibold tracking-tight">
-            T<span className="text-gradient">@</span>arte
+            Auri<span className="text-amber-300">luna</span>
           </span>
         </Link>
 
