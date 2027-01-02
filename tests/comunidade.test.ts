@@ -4,6 +4,8 @@ import {
   validateComment,
   displayNameFor,
   canDeleteComment,
+  isWhatsAppGroupUrl,
+  WHATSAPP_GROUP_KEY,
   AURILUNA_PLANS,
 } from "../src/lib/comunidade";
 
@@ -41,6 +43,29 @@ describe("Comunidade Auriluna", () => {
     expect(sql).toContain("has_role((select auth.uid()), 'admin')");
     expect(sql).toContain("user_id = (select auth.uid())");
     expect(sql).not.toContain("TO anon");
+  });
+  it("só aceita link de grupo do WhatsApp", () => {
+    expect(isWhatsAppGroupUrl("https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv")).toBe(true);
+    expect(isWhatsAppGroupUrl("https://wa.me/5581979042264")).toBe(false);
+    expect(isWhatsAppGroupUrl("http://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv")).toBe(false);
+    expect(isWhatsAppGroupUrl("https://exemplo.com/grupo")).toBe(false);
+    expect(isWhatsAppGroupUrl("")).toBe(false);
+    expect(isWhatsAppGroupUrl(null)).toBe(false);
+    expect(isWhatsAppGroupUrl(undefined)).toBe(false);
+  });
+  it("botão do WhatsApp só para logada e link fora do código", () => {
+    const card = readFileSync("src/components/CommunityWhatsAppCard.tsx", "utf8");
+    expect(card).toContain("Entrar no grupo do WhatsApp");
+    expect(card).toContain('target="_blank"');
+    expect(card).toContain("if (loading || !user");
+    expect(card).not.toContain("chat.whatsapp.com/");
+    const sql = readFileSync("drizzle/migrations/0018_whatsapp_comunidade.sql", "utf8");
+    expect(sql).toContain(WHATSAPP_GROUP_KEY);
+    expect(sql).not.toContain("chat.whatsapp.com/");
+    const page = readFileSync("src/routes/comunidade.tsx", "utf8");
+    expect(page).toContain("<CommunityWhatsAppCard />");
+    const materiais = readFileSync("src/routes/comunidade_.materiais.tsx", "utf8");
+    expect(materiais).toContain("<CommunityWhatsAppCard />");
   });
   it("página não promete ganho nem vídeo com fala", () => {
     const page = readFileSync("src/routes/comunidade.tsx", "utf8");

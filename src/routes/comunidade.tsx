@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { CommunityWhatsAppCard } from "@/components/CommunityWhatsAppCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { supabase } from "@/integrations/supabase/client";
@@ -242,6 +243,8 @@ function Comunidade() {
               </div>
             </div>
           )}
+
+          <CommunityWhatsAppCard />
 
           <div className="glass rounded-3xl border-amber-400/40 p-7 text-center">
             <h2 className="font-display text-2xl font-bold">
