@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { validateComment, displayNameFor, AURILUNA_PLANS } from "../src/lib/comunidade";
+import {
+  validateComment,
+  displayNameFor,
+  canDeleteComment,
+  AURILUNA_PLANS,
+} from "../src/lib/comunidade";
 
 describe("Comunidade Auriluna", () => {
   it("aceita comentário normal e apara espaços", () => {
@@ -21,6 +26,14 @@ describe("Comunidade Auriluna", () => {
       "R$ 37,99 no checkout",
       "R$ 97,99 no checkout",
     ]);
+  });
+  it("só autora ou admin apaga comentário", () => {
+    const comment = { user_id: "dona-do-comentario" };
+    expect(canDeleteComment(comment, "dona-do-comentario", false)).toBe(true);
+    expect(canDeleteComment(comment, "outra-membro", true)).toBe(true);
+    expect(canDeleteComment(comment, "outra-membro", false)).toBe(false);
+    expect(canDeleteComment(comment, null, true)).toBe(false);
+    expect(canDeleteComment(comment, undefined, false)).toBe(false);
   });
   it("migração protege mural e comentários com RLS", () => {
     const sql = readFileSync("drizzle/migrations/0016_comunidade_auriluna.sql", "utf8");

@@ -28,6 +28,17 @@ export function validateComment(body: string): string {
   return text;
 }
 
+// Quem pode apagar um comentário: a própria autora ou a admin (moderação).
+// A RLS de community_comments impõe a mesma regra no banco.
+export function canDeleteComment(
+  comment: Pick<CommunityComment, "user_id">,
+  userId: string | null | undefined,
+  isAdmin: boolean,
+): boolean {
+  if (!userId) return false;
+  return isAdmin || comment.user_id === userId;
+}
+
 export function displayNameFor(user: {
   email?: string | null;
   user_metadata?: Record<string, unknown>;
