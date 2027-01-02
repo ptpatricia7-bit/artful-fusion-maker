@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import {
   AURILUNA_PLANS,
   COMMUNITY_PREVIEW_TIPS,
+  canDeleteComment,
   displayNameFor,
   validateComment,
   type CommunityComment,
@@ -45,6 +46,8 @@ function Comunidade() {
   const [boardError, setBoardError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [sending, setSending] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   const loadBoard = useCallback(async () => {
     const [postsResult, commentsResult] = await Promise.all([
@@ -69,8 +72,29 @@ function Comunidade() {
   }, []);
 
   useEffect(() => {
-    if (user) void loadBoard();
+    if (!user) return;
+    void loadBoard();
+    void supabase
+      .rpc("has_role", { _user_id: user.id, _role: "admin" })
+      .then(({ data }) => setIsAdmin(data === true));
   }, [user, loadBoard]);
+
+  async function deleteComment(comment: CommunityComment) {
+    if (!user || deleting) return;
+    if (!window.confirm("Apagar este comentário? Ele some do mural para todo mundo.")) return;
+    setDeleting(comment.id);
+    const { data, error } = await supabase
+      .from("community_comments")
+      .delete()
+      .eq("id", comment.id)
+      .select("id");
+    setDeleting(null);
+    if (error || !data || data.length === 0) {
+      setBoardError("Não consegui apagar o comentário agora. Tente de novo.");
+      return;
+    }
+    setComments((current) => current.filter((c) => c.id !== comment.id));
+  }
 
   async function sendComment(event: FormEvent, postId: string) {
     event.preventDefault();
@@ -170,6 +194,16 @@ function Comunidade() {
                           <p key={comment.id} className="text-[14px] leading-relaxed">
                             <strong>{comment.author_name || "Membro"}:</strong>{" "}
                             <span className="text-muted-foreground">{comment.body}</span>
+                            {canDeleteComment(comment, user.id, isAdmin) && (
+                              <button
+                                type="button"
+                                disabled={deleting === comment.id}
+                                onClick={() => void deleteComment(comment)}
+                                className="ml-2 text-[12px] font-semibold text-red-300 underline-offset-2 hover:underline disabled:opacity-60"
+                              >
+                                {deleting === comment.id ? "Apagando…" : "Apagar"}
+                              </button>
+                            )}
                           </p>
                         ))}
                         <form
